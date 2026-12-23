@@ -10,6 +10,10 @@ uniform float uRadius;
 uniform float uIris;
 uniform float uLeak;
 uniform float uSettled;
+uniform float uRoom;
+uniform vec2 uView;
+uniform vec2 uPlate;
+uniform sampler2D uChamber;
 uniform vec3 uPaper;
 uniform vec4 uHalo;
 out vec4 color;
@@ -26,12 +30,25 @@ float hexagon(vec2 p, float r) {
   return max(p.x, p.x * 0.5 + p.y * 0.8660254) - r;
 }
 
+vec2 cover(vec2 uv) {
+  float view = uView.x / max(uView.y, 1.0);
+  float plate = uPlate.x / max(uPlate.y, 1.0);
+  vec2 scale = view > plate ? vec2(1.0, plate / view) : vec2(view / plate, 1.0);
+  return (uv - 0.5) * scale + 0.5;
+}
+
 void main() {
   vec2 p = (gl_FragCoord.xy - uCenter) / uRadius;
   float d = hexagon(p, uIris);
   float halo = uHalo.w * 0.34 / (1.0 + 26.0 * dot(p - uHalo.xy, p - uHalo.xy));
   halo *= smoothstep(1.5, 0.2, length(p - uHalo.xy));
-  vec3 c = vec3(0.0, 0.42, 0.55) * halo;
+  vec2 uv = cover(gl_FragCoord.xy / uView);
+  vec3 room = texture(uChamber, uv).rgb;
+  // The title sits on the quiet side of the hall.
+  float quiet = mix(0.42, 1.0, smoothstep(0.08, 0.58, uv.x));
+  float show = uRoom * (1.0 - smoothstep(0.0, 0.38, uLeak));
+  vec3 c = room * quiet * show;
+  c += vec3(0.0, 0.42, 0.55) * halo;
   c += uPaper * uLeak * 0.5 * exp(-max(d, 0.0) * 5.0);
   float px = 1.0 / uRadius;
   // A touch brighter in the middle until it becomes the page.

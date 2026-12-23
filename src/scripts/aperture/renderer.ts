@@ -22,12 +22,15 @@ export interface Frame {
   settled: number;
   /** 0 = off, 1 = the blue piece is on. */
   blue: number;
+  /** 1 = the Blender hall is fully visible behind the emblem. */
+  room: number;
   /** Displacement and turn of each piece, in the order of BLADES. */
   pieces: { shift: number; turn: number }[];
 }
 
 export interface Renderer {
   draw(frame: Frame): void;
+  setChamber(image: HTMLImageElement | null): void;
   dispose(): void;
 }
 
@@ -73,6 +76,28 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<Rendere
     return { ...mesh, vao };
   });
   const triangle = meshes.find((m) => m.id === 'triangle')!;
+  const chamber = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, chamber);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  let plate: [number, number] = [1, 1];
+  let roomReady = 0;
+
+  function setChamber(image: HTMLImageElement | null): void {
+    if (!image) {
+      roomReady = 0;
+      return;
+    }
+    gl.bindTexture(gl.TEXTURE_2D, chamber);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    plate = [image.naturalWidth, image.naturalHeight];
+    roomReady = 1;
+  }
 
   function draw(f: Frame): void {
     gl.viewport(0, 0, f.width, f.height);
@@ -104,8 +129,14 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<Rendere
     gl.uniform1f(backdrop.at('uIris'), f.iris);
     gl.uniform1f(backdrop.at('uLeak'), f.leak);
     gl.uniform1f(backdrop.at('uSettled'), f.settled);
+    gl.uniform1f(backdrop.at('uRoom'), f.room * roomReady);
+    gl.uniform2f(backdrop.at('uView'), f.width, f.height);
+    gl.uniform2f(backdrop.at('uPlate'), plate[0], plate[1]);
     gl.uniform3f(backdrop.at('uPaper'), ...PAPER);
     gl.uniform4f(backdrop.at('uHalo'), blueAt[0], blueAt[1], 0, f.blue * f.power * (1 - f.leak));
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, chamber);
+    gl.uniform1i(backdrop.at('uChamber'), 0);
     gl.bindVertexArray(screen);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -154,6 +185,7 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<Rendere
 
   return {
     draw,
+    setChamber,
     dispose: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };
 }

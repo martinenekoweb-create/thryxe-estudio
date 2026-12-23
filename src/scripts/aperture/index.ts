@@ -68,7 +68,7 @@ export async function mountAperture(
       const right = (width + inner.clientWidth) / 2 - padding;
       // The lower left blade starts 0.9 radii from the centre: never closer than that to the title,
       // whose right half sticks out a little after the cut.
-      const r = Math.min(height * 0.39, inner.clientWidth * 0.216, (right - titleEnd - 26) / 1.9);
+      const r = Math.min(height * 0.34, inner.clientWidth * 0.2, (right - titleEnd - 26) / 1.9);
       return { x: right - r, y: height * 0.465, r };
     }
     // The figure is 1.86 times as tall as its radius.
@@ -107,6 +107,7 @@ export async function mountAperture(
       leak: smooth(ramp(p, 0, 0.35)),
       settled: smooth(ramp(p, 0.55, 0.95)),
       blue: smooth(ramp(intro, 0.72, 0.94)),
+      room: 1,
       pieces: BLADES.map((blade, index) => {
         // The blue piece arrives last and closes the figure.
         const delay = blade.id === 'triangle' ? 0.34 : index * 0.035;
@@ -176,6 +177,31 @@ export async function mountAperture(
     );
   }
   canvas.addEventListener('webglcontextlost', () => hero.classList.add('is-static'));
+  const wide = canvas.dataset.chamberWide;
+  const tall = canvas.dataset.chamberTall;
+  if (wide && tall) {
+    const pick = () => (stage.clientWidth / Math.max(stage.clientHeight, 1) > 0.95 ? wide : tall);
+    let shown = '';
+    const load = async () => {
+      const src = pick();
+      if (src === shown) return;
+      shown = src;
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = src;
+      try {
+        await image.decode();
+        if (shown === src) renderer.setChamber(image);
+      } catch {
+        renderer.setChamber(null);
+      }
+      if (still) paint(0);
+    };
+    await load();
+    new ResizeObserver(() => {
+      void load();
+    }).observe(stage);
+  }
   canvas.dataset.ready = '';
   return true;
 }

@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import emblem from '../../assets/brand/emblem.jpg';
+import chamberWide from '../../assets/hero/chamber-wide.webp';
+import chamberTall from '../../assets/hero/chamber-tall.webp';
 import { useCopy } from '../../i18n/index.ts';
 import Button from '../Button.astro';
 import { sizes } from '../../lib/sizes.ts';
@@ -8,9 +10,15 @@ import { sizes } from '../../lib/sizes.ts';
 const { hero, contact, what } = useCopy(Astro.currentLocale);
 ---
 
-<section class="hero" data-hero data-surface="clear" data-tone="dark">
+<section
+  class="hero"
+  data-hero
+  data-surface="clear"
+  data-tone="dark"
+  style={`--chamber-wide: url(${chamberWide.src}); --chamber-tall: url(${chamberTall.src})`}
+>
   <div class="stage">
-    <canvas class="emblem" aria-hidden="true"></canvas>
+    <canvas class="emblem" aria-hidden="true" data-chamber-wide={chamberWide.src} data-chamber-tall={chamberTall.src}></canvas>
     <Image class="still" src={emblem} alt="" widths={[480, 800, 1394]} sizes={sizes(84, 49)} loading="lazy" />
     <div class="wrap copy" data-hero-copy>
       <h1 data-text={hero.title.join('\n')}>
@@ -49,6 +57,28 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     height: 100svh;
     min-height: 34rem;
     overflow: hidden;
+    background: #000 var(--chamber-wide) center / cover no-repeat;
+  }
+
+  @media (max-aspect-ratio: 95 / 100) {
+    .stage {
+      background-image: var(--chamber-tall);
+    }
+
+    /* The title sits across the plates on a tall screen, so the lower half falls back to black. */
+    .stage::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 62%;
+      background: linear-gradient(transparent, #000 46%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .copy {
+      z-index: 2;
+    }
   }
 
   .emblem {
@@ -56,6 +86,12 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     inset: 0;
     width: 100%;
     height: 100%;
+    /* Until the hall is on the canvas, the picture behind it stays visible. */
+    opacity: 0;
+  }
+
+  .emblem[data-ready] {
+    opacity: 1;
   }
 
   /* The same emblem as a picture, only for browsers without WebGL or JavaScript. */

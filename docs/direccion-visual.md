@@ -54,7 +54,7 @@ La web habla al cliente: casinos, plataformas y agregadores.
 
 | Sección         | Mundo  | Pieza                                             | Pregunta del cliente que responde          |
 | --------------- | ------ | ------------------------------------------------- | ------------------------------------------ |
-| Inicio          | Negro  | Emblema de acero en tiempo real; se abre al bajar | ¿Pueden ayudarme a mejorar mi negocio?     |
+| Inicio          | Negro  | Sala de acero y emblema en tiempo real; se abre al bajar | ¿Pueden ayudarme a mejorar mi negocio?     |
 | Qué recibes     | Papel  | Un juego despiezado en cinco capas                | ¿Qué pueden aportar a mi empresa?          |
 | Método          | Niebla | Cabeza de cromo y línea de pasos                  | ¿Entienden mis problemas?                  |
 | Formas de jugar | Negro  | Un campo de triángulos con siete comportamientos  | ¿Ven oportunidades que yo no estoy viendo? |
