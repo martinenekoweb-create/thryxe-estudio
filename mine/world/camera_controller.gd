@@ -15,6 +15,8 @@ func _ready() -> void:
 
 func frame() -> void:
 	var screen := get_viewport().get_visible_rect().size
+	# Keep text at native resolution and bound only the 3D fill rate on HiDPI screens.
+	get_viewport().scaling_3d_scale = clampf(sqrt(1750000.0 / (screen.x * screen.y)), 0.5, 1.0)
 	portrait = screen.x < screen.y * 1.04
 	if portrait:
 		board_size = minf(screen.x * 0.88, screen.y * 0.53)

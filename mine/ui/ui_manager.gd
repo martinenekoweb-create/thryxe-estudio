@@ -102,10 +102,11 @@ func _title(x: float, y: float, width: float, compact := false) -> void:
 	image(self, Rect2(x-half, y+size_px+5, width, width*0.25), preload("res://art/title.png"))
 
 func _balance(x: float, y: float) -> void:
-	var bar := panel(self, Rect2(x, y, 200, 45), Color("131820f2"), LINE, 12)
-	text(bar, Rect2(9, 0, 78, 45), "Saldo demo", 14, MUTED)
-	icon(bar, Rect2(89, 0, 24, 45), 57495, 18, GOLD)
-	text(bar, Rect2(114, 0, 78, 45), money(game.balance), 17, IVORY, 750)
+	var width := 200 if mine.camera.portrait else 233
+	var bar := panel(self, Rect2(x, y, width, 45), Color("131820f2"), LINE, 12)
+	text(bar, Rect2(8, 0, 78, 45), "Saldo demo", 13, MUTED)
+	icon(bar, Rect2(94, 0, 20, 45), 57495, 17, GOLD)
+	text(bar, Rect2(119, 0, width-128, 45), money(game.balance), 17, IVORY, 750)
 
 func _utilities(x: float, y: float, mobile: bool) -> void:
 	var gap := 49 if mobile else 53

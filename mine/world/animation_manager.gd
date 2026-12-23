@@ -5,7 +5,7 @@ signal sound(cue: String)
 
 var pick := Pickaxe.new()
 var chips: Array[MeshInstance3D] = []
-var dust := CPUParticles3D.new()
+var dust: MeshInstance3D
 var camera: CameraController
 
 func _ready() -> void:
@@ -20,30 +20,15 @@ func _ready() -> void:
 		var chip := Props.part(self, geo.surface.commit(), mat, Vector3.ZERO)
 		chip.hide()
 		chips.append(chip)
-	dust.emitting = false
-	dust.one_shot = true
-	dust.explosiveness = 0.95
-	dust.amount = 24
-	dust.lifetime = 0.68
-	dust.direction = Vector3.UP
-	dust.spread = 78
-	dust.initial_velocity_min = 0.45
-	dust.initial_velocity_max = 1.8
-	dust.gravity = Vector3(0, -1.4, 0)
-	dust.scale_amount_min = 0.29
-	dust.scale_amount_max = 0.57
-	dust.color_ramp = Gradient.new()
-	dust.color_ramp.colors = PackedColorArray([Color("eac3909c"), Color.TRANSPARENT])
-	var cloud := PlaneMesh.new()
-	var haze := Props.finish(Color.WHITE)
-	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	haze.vertex_color_use_as_albedo = true
-	haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	haze.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	haze.albedo_texture = preload("res://art/dust.png")
-	cloud.material = haze
-	dust.mesh = cloud
-	add_child(dust)
+	dust = Props.motes(self, false)
+	dust.hide()
+
+func _cloud(origin: Vector3) -> void:
+	dust.position = origin + Vector3.UP * 0.14
+	dust.show()
+	var puff := create_tween()
+	puff.tween_method(func(t: float): dust.material_override.set_shader_parameter("age", t), 0.0, 1.0, 0.61)
+	puff.tween_callback(dust.hide)
 
 func strike(block: BlockController) -> void:
 	block.opened = true
@@ -69,8 +54,7 @@ func strike(block: BlockController) -> void:
 	crack.tween_method(func(v: float): block.surface_value(&"damage", v), 0.05, 0.84, 0.16)
 	crack.parallel().tween_property(block, "position:y", block.rest_y - 0.12, 0.13)
 	_burst(origin, 0, 7, 0.073)
-	dust.position = origin + Vector3.UP * 0.14
-	dust.restart()
+	_cloud(origin)
 	await crack.finished
 	sound.emit("break")
 	block.hide()
@@ -97,8 +81,7 @@ func explode(pos: Vector3) -> void:
 	sound.emit("blast")
 	camera.shake = 0.135
 	_burst(pos, 0, chips.size(), 0.145)
-	dust.position = pos
-	dust.restart()
+	_cloud(pos)
 	var fire := Props.halo(self, pos + Vector3.UP * 0.69, Color("ff5a18"), 5.3)
 	var flash := Props.halo(self, pos + Vector3.UP * 0.74, Color("fff9be"), 2.7)
 	var tween := create_tween()

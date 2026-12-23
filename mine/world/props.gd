@@ -58,28 +58,23 @@ static func lantern(parent: Node3D, pos: Vector3) -> void:
 	halo(parent, pos + Vector3.UP * 0.74, Color(1.0, 0.28, 0.045, 0.79), 3.01)
 	halo(parent, pos + Vector3.UP * 0.75, Color("ff8423"), 1.22)
 
-static func motes(parent: Node3D) -> void:
-	var particles := CPUParticles3D.new()
-	particles.amount = 85
-	particles.lifetime = 5
-	particles.preprocess = 5
-	particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	particles.emission_box_extents = Vector3(6, 0.46, 4.3)
-	particles.position.y = 0.7
-	particles.gravity = Vector3(-0.025, 0.063, 0.026)
-	particles.initial_velocity_max = 0.25
-	particles.scale_amount_min = 0.008
-	particles.scale_amount_max = 0.039
-	var mesh := PlaneMesh.new()
-	var mat := finish(Color.WHITE)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_texture = preload("res://art/halo.png")
-	mesh.material = mat
-	particles.mesh = mesh
-	particles.color_ramp = Gradient.new()
-	particles.color_ramp.offsets = PackedFloat32Array([0, 0.35, 1])
-	particles.color_ramp.colors = PackedColorArray([Color.TRANSPARENT, Color("ffd08a"), Color.TRANSPARENT])
-	parent.add_child(particles)
+# One static quad batch per emitter. Avoids instanced particle buffers on WebGL.
+static func motes(parent: Node3D, floating := true) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in (85 if floating else 24):
+		var center := Vector3(randf_range(-6, 6), 0.2, randf_range(-4, 4)) if floating else Vector3.ZERO
+		var r := randf_range(0.01, 0.04) if floating else randf_range(0.3, 0.56)
+		var seed_color := Color(randf(), randf(), randf())
+		for uv: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.ONE, Vector2.DOWN, Vector2.ZERO]:
+			st.set_color(seed_color)
+			st.set_uv(uv)
+			st.add_vertex(center + Vector3(uv.x - 0.5, 0, uv.y - 0.5) * r * 2)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/grit.gdshader")
+	mat.set_shader_parameter("floating", floating)
+	mat.set_shader_parameter("mask_tex", preload("res://art/halo.png") if floating else preload("res://art/dust.png"))
+	var batch := part(parent, st.commit(), mat, Vector3.ZERO)
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	batch.extra_cull_margin = 1.5
+	return batch
