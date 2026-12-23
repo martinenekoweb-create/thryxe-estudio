@@ -1,0 +1,24 @@
+# Movement plate parts for the mechanics layer. Units: 1 = one Blender unit.
+def ring(n, r, z=0) = [(r * cos(2 * pi * i / n), r * sin(2 * pi * i / n), z) for i in range(n)]
+
+# Large wheel: 46 teeth, five windows, raised hub
+_w1 = [(0.30 * cos(a * pi / 180), 0.30 * sin(a * pi / 180)) for a in range(9, 64, 5)]
+wheel_a = gear(46, module=0.0245, h=0.07, bore=0.05, z0=0)
+  | cut(cyl(0.092, 0.3, segs=48), at=ring(5, 0.335))
+  | add(cyl(0.15, 0.03, segs=64, z0=0.07))
+  | cut(cyl(0.05, 0.4, segs=48))
+
+wheel_b = gear(28, module=0.0245, h=0.07, bore=0.04, z0=0)
+  | cut(cyl(0.052, 0.3, segs=40), at=ring(4, 0.185))
+  | add(cyl(0.095, 0.03, segs=56, z0=0.07))
+  | cut(cyl(0.04, 0.4, segs=40))
+
+pinion = gear(14, module=0.0245, h=0.11, bore=0.03, z0=0)
+  | add(cyl(0.07, 0.03, segs=48, z0=0.11))
+  | cut(cyl(0.03, 0.4, segs=32))
+
+# Threaded screw with a hexagonal socket
+_shank = thread(0.034, 0.044, 0.018, 7) | align_z0(0)
+screw = _shank
+  | add(cyl(0.075, 0.05, segs=64, z0=0.12))
+  | cut(cyl(0.036, 0.034, segs=6, z0=0.137))

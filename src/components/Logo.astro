@@ -1,0 +1,34 @@
+---
+import { BLADES, EMBLEM_VIEWBOX, STUDIOS_PATHS, WORDMARK_PATHS, toPath } from '../lib/emblem.ts';
+
+interface Props {
+  /** `emblem` alone, `compact` without STUDIOS (small sizes) or `full` lockup. */
+  variant?: 'emblem' | 'compact' | 'full';
+  class?: string | undefined;
+}
+
+const { variant = 'compact', class: className } = Astro.props;
+const viewBox = variant === 'emblem' ? EMBLEM_VIEWBOX : '337 628.5 1886.5 372';
+---
+
+<svg class:list={['logo', className]} viewBox={viewBox} fill="currentColor" aria-hidden="true" focusable="false">
+  {BLADES.map((blade) => <path d={toPath(blade.points)} fill={blade.id === 'triangle' ? 'var(--triangle)' : undefined} />)}
+  {
+    variant !== 'emblem' && (
+      <g transform={variant === 'compact' ? 'translate(0 38.5)' : undefined}>
+        {WORDMARK_PATHS.map((d) => (
+          <path d={d} />
+        ))}
+      </g>
+    )
+  }
+  {
+    variant === 'full' && (
+      <g fill="none" stroke="currentColor" stroke-width="7.4">
+        {STUDIOS_PATHS.map((d) => (
+          <path d={d} />
+        ))}
+      </g>
+    )
+  }
+</svg>

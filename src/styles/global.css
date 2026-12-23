@@ -1,0 +1,280 @@
+@font-face {
+  font-family: 'Hubot Sans';
+  src: url('../assets/hubot-sans.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+/* Arial stretched to the width of Hubot Sans, so nothing jumps when the font arrives. */
+@font-face {
+  font-family: 'Hubot Fallback';
+  src: local('Arial');
+  size-adjust: 104%;
+  ascent-override: 96%;
+  descent-override: 25%;
+}
+
+/* The same for the titles, which are far narrower: without these, a slow phone shows them cut off
+   until the font arrives. Impact comes with Windows and macOS; the rest get Arial, smaller. */
+@font-face {
+  font-family: 'Title Fallback';
+  src: local('Impact');
+  font-weight: 900;
+  size-adjust: 92%;
+  ascent-override: 118%;
+  descent-override: 35%;
+}
+
+@font-face {
+  font-family: 'Title Fallback Small';
+  src: local('Arial'), local('Roboto');
+  size-adjust: 66%;
+  ascent-override: 165%;
+  descent-override: 48%;
+}
+
+:root {
+  --black: #000;
+  --paper: #efefef;
+  --mist: #c9c9c9;
+  --white: #fff;
+  /* Only ever used to fill a triangle. */
+  --triangle: #00c8f0;
+
+  --font: 'Hubot Sans', 'Hubot Fallback', system-ui, sans-serif;
+  --font-title: 'Hubot Sans', 'Title Fallback', 'Title Fallback Small', sans-serif;
+  /* The two voices of the family: narrow and black for titles, wide for names. */
+  --narrow: 75%;
+  --wide: 118%;
+  --leading: 0.97;
+
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+  --text-xl: clamp(1.25rem, 1.12rem + 0.55vw, 1.625rem);
+  --text-title: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  --text-2xl: clamp(2.75rem, 1.5rem + 3.7vw, 5.5rem);
+  --text-3xl: clamp(3.25rem, 1.6rem + 4.9vw, 7rem);
+
+  --edge: clamp(1.25rem, 5vw, 5rem);
+  --gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  --section: clamp(6rem, 13vw, 12rem);
+  --header: 4.75rem;
+  --page: 110rem;
+
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --fast: 180ms;
+  --slow: 950ms;
+}
+
+/* In capitals, a Spanish accent would touch the letters of the line above. */
+:root:lang(es) {
+  --leading: 1.05;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--black);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font: 400 var(--text-md) / 1.55 var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+.title {
+  font-family: var(--font-title);
+  font-stretch: var(--narrow);
+  font-weight: 900;
+  line-height: var(--leading);
+  letter-spacing: -0.018em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--text-2xl);
+}
+
+h3 {
+  font-stretch: var(--wide);
+  font-weight: 500;
+  text-wrap: balance;
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* Opens a block inside a section, above names that are h3 too or look like it. */
+h3.title {
+  font-size: var(--text-title);
+  letter-spacing: -0.008em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Surfaces. Each section names one and everything inside takes its colours from it. */
+.on-black {
+  --surface: var(--black);
+  --ink: #fff;
+  --ink-soft: #a9adb2;
+  --line: rgb(255 255 255 / 0.2);
+  color-scheme: dark;
+}
+
+.on-paper {
+  --surface: var(--paper);
+  --ink: #000;
+  --ink-soft: #505357;
+  --line: rgb(0 0 0 / 0.18);
+}
+
+.on-mist {
+  --surface: var(--mist);
+  --ink: #000;
+  --ink-soft: #3c3f42;
+  --line: rgb(0 0 0 / 0.24);
+}
+
+.on-white {
+  --surface: var(--white);
+  --ink: #000;
+  --ink-soft: #505357;
+  --line: rgb(0 0 0 / 0.16);
+}
+
+.on-black,
+.on-paper,
+.on-mist,
+.on-white {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+
+.lead {
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 34em;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Entrances: a cut at the angle of the blades. Without JavaScript nothing is hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-cut] {
+    clip-path: polygon(-30% -12%, -30% -12%, -60% 112%, -60% 112%);
+    transition: clip-path var(--slow) var(--ease);
+  }
+
+  .js [data-cut].is-in {
+    clip-path: polygon(-30% -12%, 145% -12%, 115% 112%, -60% 112%);
+  }
+
+  .js [data-fade] {
+    opacity: 0;
+    transition: opacity 700ms ease-out 180ms;
+  }
+
+  .js [data-fade].is-in {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

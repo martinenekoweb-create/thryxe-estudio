@@ -1,0 +1,88 @@
+---
+import Button from '../components/Button.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { useCopy } from '../i18n/index.ts';
+import Base from '../layouts/Base.astro';
+import { BLADES, toPath } from '../lib/emblem.ts';
+
+const { notFound, nav } = useCopy(Astro.currentLocale);
+---
+
+<Base title={notFound.title} translated={false} index={false}>
+  <Header home="/" />
+  <main id="main" class="on-black" data-surface>
+    <div class="wrap">
+      <div>
+        <h1>{notFound.title}</h1>
+        <p class="lead">{notFound.text}</p>
+        <div class="actions">
+          <Button href="/">{notFound.cta}</Button>
+          <a href={nav.language.href} hreflang={nav.language.lang} lang={nav.language.lang}>{nav.language.label}</a>
+        </div>
+      </div>
+      <!-- The emblem with the blue piece out of its place. -->
+      <svg viewBox="317 608 480 440" fill="currentColor" aria-hidden="true">
+        {
+          BLADES.map((blade) => (
+            <path
+              d={toPath(blade.points)}
+              class={blade.id}
+              fill={blade.id === 'triangle' ? 'var(--triangle)' : undefined}
+            />
+          ))
+        }
+      </svg>
+    </div>
+  </main>
+  <Footer home="/" />
+</Base>
+
+<style>
+  .wrap {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 3rem;
+    align-items: center;
+    min-height: 82svh;
+    padding-block: calc(var(--header) + 3rem) 4rem;
+  }
+
+  h1 {
+    max-width: 8em;
+    font-size: var(--text-3xl);
+  }
+
+  .lead {
+    margin-top: 1.5rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .actions > a:last-child {
+    padding-block: 0.75rem;
+    text-underline-offset: 0.4em;
+  }
+
+  .triangle {
+    transform: translate(44px, 128px) rotate(38deg);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @media (max-width: 56rem) {
+    .wrap {
+      grid-template-columns: 1fr;
+    }
+
+    svg {
+      width: min(100%, 22rem);
+    }
+  }
+</style>

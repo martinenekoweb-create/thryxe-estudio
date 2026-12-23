@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+import font from '../assets/hubot-sans.woff2?url';
+import { site } from '../config/site.ts';
+import { useCopy } from '../i18n/index.ts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Pages that exist in both languages get hreflang links. */
+  translated?: boolean;
+  index?: boolean;
+}
+
+const copy = useCopy(Astro.currentLocale);
+const { title = copy.meta.title, description = copy.meta.description, translated = true, index = true } = Astro.props;
+const fullTitle = `${site.name} | ${title}`;
+const absolute = (path: string): string | undefined => (Astro.site ? new URL(path, Astro.site).href : undefined);
+const canonical = absolute(Astro.url.pathname);
+const image = absolute('/og.jpg');
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  description: copy.meta.about,
+  slogan: site.tagline,
+  ...(site.url && { url: site.url, logo: absolute('/icon-512.png') }),
+  ...(site.email && { email: site.email }),
+};
+---
+
+<!doctype html>
+<html lang={copy.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {!index && <meta name="robots" content="noindex" />}
+    {canonical && index && <link rel="canonical" href={canonical} />}
+    {
+      translated && Astro.site && (
+        <>
+          <link rel="alternate" hreflang="es" href={absolute('/')} />
+          <link rel="alternate" hreflang="en" href={absolute('/en/')} />
+          <link rel="alternate" hreflang="x-default" href={absolute('/en/')} />
+        </>
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={copy.lang === 'es' ? 'es_ES' : 'en_US'} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

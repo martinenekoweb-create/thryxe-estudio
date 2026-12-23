@@ -1,0 +1,265 @@
+---
+import { getImage } from 'astro:assets';
+import open from '../../assets/anatomy/open.webp';
+import openNarrow from '../../assets/anatomy/open-narrow.webp';
+import filmNarrow from '../../assets/sequences/anatomy-narrow.bin?url';
+import filmWide from '../../assets/sequences/anatomy-wide.bin?url';
+import { useCopy } from '../../i18n/index.ts';
+import Film from '../Film.astro';
+
+const { anatomy } = useCopy(Astro.currentLocale).what;
+const wide = await getImage({ src: open, widths: [960, 1440, 1920, 2400], format: 'webp', quality: 82 });
+const tall = await getImage({ src: openNarrow, widths: [480, 760, 1080], format: 'webp', quality: 82 });
+
+/**
+ * Lower left corner of each layer when the game is open, as a fraction of the picture. It comes
+ * from feet.json, which tools/blender/teardown.py writes next to the frames.
+ */
+const feet = [
+  [0.0828, 0.9543],
+  [0.2818, 0.8849],
+  [0.4622, 0.822],
+  [0.6265, 0.7648],
+  [0.7768, 0.7124],
+] as const;
+---
+
+<div class="anatomy" data-anatomy>
+  <div class="stage">
+    <h3 class="title wrap" data-cut>{anatomy.title}</h3>
+    <div class="scene">
+      <div role="img" aria-label={anatomy.alt}>
+        <Film wide={filmWide} narrow={filmNarrow}>
+          <picture>
+            <source
+              media="(max-width: 56rem)"
+              srcset={tall.srcSet.attribute}
+              sizes="100vw"
+              width={openNarrow.width}
+              height={openNarrow.height}
+            />
+            <img
+              src={wide.src}
+              srcset={wide.srcSet.attribute}
+              sizes="100vw"
+              width={open.width}
+              height={open.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </Film>
+      </div>
+      <ol>
+        {
+          anatomy.layers.map((layer, i) => (
+            <li
+              style={`--x:${feet[i]![0]};--y:${feet[i]![1]};--span:${((feet[i + 1]?.[0] ?? 1) - feet[i]![0]).toFixed(4)}`}
+              data-label
+            >
+              <strong>{layer.name}</strong>
+              <span>{layer.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</div>
+
+<style>
+  .anatomy {
+    margin-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 8vw, 8rem);
+  }
+
+  .stage {
+    /* Room for the texts under the picture. */
+    --texts: 10.25rem;
+    /* Width of the picture, twice its height. Everything else is measured from it. */
+    --w: min(100vw, (100svh - var(--header) - var(--texts)) * 2, 118rem);
+    position: relative;
+  }
+
+  h3 {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    /* It fits over the glass, the lowest of the five layers. */
+    font-size: min(var(--text-title), var(--w) * 0.034);
+  }
+
+  .scene {
+    position: relative;
+    width: var(--w);
+    margin-inline: auto;
+  }
+
+  .scene :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The film ends on the still picture, which has more detail. */
+  .anatomy:global(.is-open) :global([data-film] canvas) {
+    opacity: 0;
+  }
+
+  ol {
+    height: var(--texts);
+  }
+
+  li {
+    position: absolute;
+    top: calc(100% - var(--texts) + 1rem);
+    left: calc(var(--x) * 100%);
+    /* Up to the foot of the next layer. */
+    width: calc(var(--span) * var(--w) - 0.5rem);
+    padding-left: 0.75rem;
+  }
+
+  /* The hairline goes up from the text to the foot of its layer. */
+  li::before {
+    content: '';
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0;
+    width: 1px;
+    height: calc(100% + 0.25rem + (1 - var(--y)) * var(--w) / 2);
+    background: var(--ink);
+    transform-origin: 50% 0;
+  }
+
+  strong,
+  li span {
+    display: block;
+  }
+
+  strong {
+    font-size: clamp(1.0625rem, var(--w) * 0.0165, 1.5rem);
+    font-stretch: var(--wide);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  li span {
+    margin-top: 0.3rem;
+    color: var(--ink-soft);
+    font-size: clamp(0.875rem, var(--w) * 0.0118, 1rem);
+    line-height: 1.35;
+  }
+
+  /* Pinned scene. page.ts uses the same condition. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) {
+    :global(.js) .anatomy {
+      height: 320svh;
+    }
+
+    :global(.js) .stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: center;
+      height: 100svh;
+      min-height: 32rem;
+      padding-top: var(--header);
+      overflow: clip;
+    }
+
+    :global(.js) h3 {
+      top: var(--header);
+    }
+
+    /* While it is closed there are no texts, and the game takes the middle of the screen. */
+    :global(.js) .scene {
+      translate: 0 calc(var(--closed, 0) * var(--texts) * 0.36);
+    }
+
+    :global(.js) li {
+      opacity: 0;
+      transition: opacity 380ms ease-out;
+    }
+
+    :global(.js) li::before {
+      scale: 1 0;
+      transition: scale 520ms var(--ease);
+    }
+
+    :global(.js) li:global(.is-on) {
+      opacity: 1;
+    }
+
+    :global(.js) li:global(.is-on)::before {
+      scale: 1 1;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .stage {
+      --texts: 7rem;
+      --w: min(100vw, 34rem, (100svh - var(--header) - var(--texts) - 5rem) * 0.8);
+    }
+
+    h3 {
+      position: static;
+      margin-bottom: 1rem;
+      font-size: var(--text-title);
+    }
+
+    ol {
+      width: calc(100vw - var(--edge) * 2);
+      height: auto;
+      margin-left: calc(50% - 50vw + var(--edge));
+    }
+
+    li {
+      position: static;
+      width: auto;
+      padding: 0.6rem 0;
+    }
+
+    strong {
+      font-size: var(--text-xl);
+    }
+
+    li span {
+      font-size: 1rem;
+    }
+
+    li::before {
+      display: none;
+    }
+  }
+
+  /* A phone lying down. */
+  @media (max-height: 34rem) {
+    .stage {
+      --w: min(100vw, 56rem);
+    }
+  }
+
+  @media (max-width: 56rem) and (max-height: 34rem) {
+    .stage {
+      --w: min(100vw, 24rem);
+    }
+  }
+
+  @media (max-width: 56rem) and (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) {
+    :global(.js) .anatomy {
+      height: 460svh;
+    }
+
+    /* One text at a time, the one of the layer in front. */
+    :global(.js) ol {
+      position: relative;
+      height: var(--texts);
+    }
+
+    :global(.js) li {
+      position: absolute;
+      inset: 0 0 auto;
+      padding: 0;
+    }
+  }
+</style>

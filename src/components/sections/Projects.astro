@@ -1,0 +1,277 @@
+---
+import { useCopy } from '../../i18n/index.ts';
+import Title from '../Title.astro';
+import Button from '../Button.astro';
+import Triangle from '../Triangle.astro';
+
+const { projects, contact } = useCopy(Astro.currentLocale);
+---
+
+<section class="projects on-black" id={projects.id} data-surface tabindex="-1">
+  <div class="wrap">
+    <div class="intro">
+      <Title text={projects.title} />
+      <p class="lead" data-fade>{projects.lead}</p>
+    </div>
+
+    <div class="play" data-field>
+      <ul aria-label={projects.listLabel}>
+        {
+          projects.lines.map((line, i) => (
+            <li>
+              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-line>
+                <Triangle />
+                <span class="name">{line.name}</span>
+                <span class="fold">
+                  <span>{line.text}</span>
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="screen">
+        <div class="stage" data-stage>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <div class="controls">
+          <button type="button" data-replay>{projects.play}</button>
+          <button type="button" data-pause data-resume={projects.resume}>{projects.pause}</button>
+        </div>
+      </div>
+      <p class="note">{projects.note}</p>
+    </div>
+
+    <div class="catalogue">
+      <h3 class="title" data-cut>{projects.catalogue.title}</h3>
+      <div>
+        <p class="lead">{projects.catalogue.empty}</p>
+        <Button href={`#${contact.id}`} data-tell>{projects.catalogue.cta}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .projects {
+    overflow: clip;
+    padding-block: var(--section);
+  }
+
+  .projects:focus {
+    outline: none;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: var(--gap) clamp(2rem, 6vw, 7rem);
+    align-items: end;
+  }
+
+  .intro :global(h2) {
+    max-width: 11em;
+  }
+
+  .play {
+    display: grid;
+    grid-template-columns: minmax(20rem, 4fr) 8fr;
+    grid-template-rows: 1fr auto;
+    column-gap: clamp(2rem, 5vw, 6rem);
+    margin-top: clamp(3rem, 6vw, 6rem);
+  }
+
+  li button {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0.8rem 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    text-align: left;
+    transition: color var(--fast);
+  }
+
+  li button:is(:hover, [aria-pressed='true']) {
+    color: var(--ink);
+  }
+
+  .name {
+    display: block;
+    /* Room for its own step to the right when active. */
+    margin-right: 1.6rem;
+    font-size: var(--text-xl);
+    font-stretch: var(--wide);
+    font-weight: 500;
+    line-height: 1.25;
+    transition: translate 420ms var(--ease);
+  }
+
+  li :global(.triangle) {
+    position: absolute;
+    top: 1.32rem;
+    left: 0;
+    width: 0.95rem;
+    height: 0.95rem;
+    scale: 0;
+    transition:
+      scale 320ms var(--ease),
+      rotate 420ms var(--ease);
+  }
+
+  [aria-pressed='true'] :global(.triangle) {
+    scale: 1;
+    rotate: 90deg;
+  }
+
+  [aria-pressed='true'] .name {
+    translate: 1.6rem 0;
+  }
+
+  /* The description unfolds under the active line. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding-left: 1.6rem;
+    color: var(--ink-soft);
+    transition: grid-template-rows 420ms var(--ease);
+  }
+
+  .fold > span {
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 420ms;
+  }
+
+  [aria-pressed='true'] .fold {
+    grid-template-rows: 1fr;
+  }
+
+  [aria-pressed='true'] .fold > span {
+    visibility: visible;
+  }
+
+  .screen {
+    position: relative;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    aspect-ratio: 16 / 11;
+    align-self: start;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  /* The room is larger than the stage: whatever flies out fades instead of being cut. */
+  canvas {
+    --side: calc(var(--edge) * -1);
+    position: absolute;
+    inset: -9% var(--side) -11%;
+    width: calc(100% + var(--edge) * 2);
+    max-width: none;
+    height: 120%;
+    pointer-events: none;
+  }
+
+  .controls {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: -3.25rem;
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .controls button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: underline rgb(255 255 255 / 0.4) 1px;
+    text-underline-offset: 0.4em;
+    transition: text-decoration-color var(--fast);
+  }
+
+  .controls button:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .note {
+    max-width: 26em;
+    padding-top: 1.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+  }
+
+  .catalogue {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    gap: 1.5rem clamp(2rem, 6vw, 7rem);
+    margin-top: clamp(7rem, 11vw, 11rem);
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .catalogue .lead {
+    margin-bottom: 2rem;
+  }
+
+  @media (max-width: 56rem) {
+    .intro,
+    .catalogue {
+      grid-template-columns: 1fr;
+    }
+
+    .play {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      /* Stays in sight while you go through the list. */
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      order: -1;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      background: var(--surface);
+      width: calc(100% + var(--edge) * 2);
+      margin-left: calc(var(--edge) * -1);
+      aspect-ratio: 1;
+      max-height: 54svh;
+    }
+
+    .stage {
+      position: relative;
+    }
+
+    canvas {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* A row of their own: the pieces never pass behind the words. */
+    .controls {
+      position: relative;
+      justify-content: flex-end;
+      padding-right: var(--edge);
+    }
+
+    ul {
+      margin-top: 1.25rem;
+    }
+  }
+
+  :global(html:not(.js)) :is(.screen, .note) {
+    display: none;
+  }
+</style>

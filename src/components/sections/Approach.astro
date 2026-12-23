@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import head from '../../assets/brand/head.webp';
+import filmNarrow from '../../assets/sequences/head-narrow.bin?url';
+import filmWide from '../../assets/sequences/head-wide.bin?url';
+import { useCopy } from '../../i18n/index.ts';
+import Film from '../Film.astro';
+import Title from '../Title.astro';
+import Triangle from '../Triangle.astro';
+import { sizes } from '../../lib/sizes.ts';
+
+const { approach } = useCopy(Astro.currentLocale);
+---
+
+<section class="approach on-mist" id={approach.id} data-surface tabindex="-1">
+  <div class="wrap grid">
+    <div class="text">
+      <Title text={approach.title} />
+      <p class="lead" data-fade>{approach.lead}</p>
+      <ol data-steps>
+        {
+          approach.steps.map((step) => (
+            <li>
+              <Triangle />
+              <h3>{step.name}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+  {/* The hand comes down as you read the steps, and lets you see what it was covering. */}
+  <div class="figure" aria-hidden="true" data-head>
+    <Film wide={filmWide} narrow={filmNarrow}>
+      <Image src={head} alt="" widths={[400, 640, 880, 1200]} sizes={sizes(64, 36)} quality={80} />
+    </Film>
+  </div>
+</section>
+
+<style>
+  .approach {
+    position: relative;
+    overflow: clip;
+  }
+
+  .approach:focus {
+    outline: none;
+  }
+
+  .grid {
+    position: relative;
+    z-index: 1;
+    padding-block: var(--section);
+  }
+
+  .text {
+    width: 58%;
+  }
+
+  .text :global(h2) {
+    max-width: 12em;
+  }
+
+  .lead {
+    max-width: 27em;
+    margin-top: 1.75rem;
+  }
+
+  ol {
+    counter-reset: step;
+    margin-top: clamp(3.5rem, 7vw, 6.5rem);
+  }
+
+  li {
+    counter-increment: step;
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem 17rem 1fr;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  li::before {
+    content: counter(step);
+    font-size: var(--text-xl);
+    font-stretch: var(--wide);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    transition: opacity var(--fast);
+  }
+
+  li :global(.triangle) {
+    position: absolute;
+    top: 2.05rem;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    scale: 0;
+    transition:
+      scale 320ms var(--ease),
+      rotate 520ms var(--ease);
+  }
+
+  li p {
+    color: var(--ink-soft);
+  }
+
+  /* The triangle takes the place of the number of the step you are reading. */
+  li:global(.is-current)::before {
+    opacity: 0;
+  }
+
+  li:global(.is-current) :global(.triangle) {
+    scale: 1;
+    rotate: 90deg;
+  }
+
+  .figure {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 36%;
+  }
+
+  .figure :global(.film) {
+    position: sticky;
+    top: max(0px, 100svh - 64vw);
+  }
+
+  .figure :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 75rem) {
+    li {
+      grid-template-columns: 2.75rem 1fr;
+    }
+
+    li p {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .text {
+      width: auto;
+    }
+
+    .grid {
+      padding-bottom: 0;
+    }
+
+    .figure {
+      position: relative;
+      width: 64%;
+      margin: 2.5rem 0 0 auto;
+      /* Only the face and the hand: the forearm stays below the fold. */
+      aspect-ratio: 0.62;
+      overflow: hidden;
+    }
+
+    .figure :global(.film) {
+      position: relative;
+      top: 0;
+    }
+  }
+</style>

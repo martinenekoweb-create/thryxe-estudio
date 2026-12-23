@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import globe from '../../assets/brand/globe.webp';
+import filmNarrow from '../../assets/sequences/globe-narrow.bin?url';
+import filmWide from '../../assets/sequences/globe-wide.bin?url';
+import { useCopy } from '../../i18n/index.ts';
+import Film from '../Film.astro';
+import Title from '../Title.astro';
+import { sizes } from '../../lib/sizes.ts';
+
+const { why } = useCopy(Astro.currentLocale);
+---
+
+<section class="why on-white" id={why.id} data-surface tabindex="-1">
+  <div class="figure" aria-hidden="true" data-drift>
+    <Film wide={filmWide} narrow={filmNarrow}>
+      <Image src={globe} alt="" widths={[480, 760, 1125]} sizes={sizes(86, 50)} quality={82} />
+    </Film>
+  </div>
+  <div class="wrap grid">
+    <div class="text">
+      <Title text={why.title} />
+      {why.paragraphs.map((text) => <p class="lead" data-fade>{text}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .why {
+    position: relative;
+    overflow: clip;
+  }
+
+  .why:focus {
+    outline: none;
+  }
+
+  .grid {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: max(48rem, 118svh);
+    padding-block: var(--section);
+  }
+
+  .text {
+    width: 53%;
+    margin-left: auto;
+  }
+
+  .text :global(h2) {
+    margin-bottom: 2.5rem;
+  }
+
+  .lead {
+    max-width: 28em;
+  }
+
+  .lead + .lead {
+    margin-top: 1.25rem;
+  }
+
+  .figure {
+    --p: 0.5;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 42%;
+  }
+
+  .figure :global(.film) {
+    height: 100%;
+  }
+
+  .figure :global(:is(img, canvas)) {
+    position: absolute;
+    top: -8%;
+    left: 0;
+    width: 100%;
+    height: 116%;
+    object-fit: cover;
+    object-position: 100% 30%;
+    translate: 0 calc((0.5 - var(--p)) * 8%);
+  }
+
+  @media (max-width: 56rem) {
+    .grid {
+      display: block;
+      min-height: 0;
+      padding-top: 3rem;
+    }
+
+    .text {
+      width: auto;
+    }
+
+    .figure {
+      position: relative;
+      width: 86%;
+      height: 118vw;
+      max-height: 44rem;
+      overflow: hidden;
+    }
+  }
+</style>

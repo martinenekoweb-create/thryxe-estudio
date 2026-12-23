@@ -1,0 +1,115 @@
+---
+import { site } from '../config/site.ts';
+import { useCopy } from '../i18n/index.ts';
+import Logo from './Logo.astro';
+import Triangle from './Triangle.astro';
+
+interface Props {
+  home?: string;
+}
+
+const { home = '' } = Astro.props;
+const { nav, footer } = useCopy(Astro.currentLocale);
+const links = [...nav.links, nav.contact];
+---
+
+<footer class="footer on-black" data-surface>
+  <div class="wrap">
+    <Logo variant="full" />
+    <span class="sr-only">{site.name}</span>
+    <p class="tagline title" lang="en">{site.tagline}</p>
+    <div class="row">
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={`${home}#${link.id}`}>{link.text}</a>
+          </li>
+        ))}
+        <li>
+          <a href={nav.language.href} hreflang={nav.language.lang} lang={nav.language.lang}>{nav.language.label}</a>
+        </li>
+        {site.email && (
+          <li>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+        )}
+      </ul>
+      <a class="top" href={home || '#main'}>
+        {footer.top}
+        <Triangle />
+      </a>
+    </div>
+    <div class="legal">
+      <p>{footer.note}</p>
+      <p>© {new Date().getFullYear()} {site.name}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: clamp(5rem, 9vw, 8rem) 2.5rem;
+  }
+
+  .footer :global(.logo) {
+    width: min(100%, 46rem);
+    height: auto;
+    margin-left: -0.1rem;
+  }
+
+  .tagline {
+    margin-top: clamp(1.5rem, 2.5vw, 2.25rem);
+    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem);
+    letter-spacing: 0.004em;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(1.25rem, 2.2vw, 2.25rem);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    text-decoration: underline transparent 1px;
+    text-underline-offset: 0.4em;
+    transition: text-decoration-color var(--fast);
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Already points up, which is where it takes you. */
+  .top :global(.triangle) {
+    rotate: none !important;
+    transition: translate 320ms var(--ease);
+  }
+
+  .top:hover :global(.triangle) {
+    translate: 0 -0.25rem;
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 3rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+  }
+</style>

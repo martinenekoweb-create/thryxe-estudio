@@ -1,0 +1,306 @@
+---
+import { Image } from 'astro:assets';
+import emblem from '../../assets/brand/emblem.jpg';
+import { useCopy } from '../../i18n/index.ts';
+import Button from '../Button.astro';
+import { sizes } from '../../lib/sizes.ts';
+
+const { hero, contact, what } = useCopy(Astro.currentLocale);
+---
+
+<section class="hero" data-hero data-surface="clear" data-tone="dark">
+  <div class="stage">
+    <canvas class="emblem" aria-hidden="true"></canvas>
+    <Image class="still" src={emblem} alt="" widths={[480, 800, 1394]} sizes={sizes(84, 49)} loading="lazy" />
+    <div class="wrap copy" data-hero-copy>
+      <h1 data-text={hero.title.join('\n')}>
+        <span class="cut">
+          {hero.title.map((line) => <Fragment><span class="line">{line}</span>{' '}</Fragment>)}
+        </span>
+      </h1>
+      <p>{hero.lead}</p>
+      <div class="actions">
+        <Button href={`#${contact.id}`}>{hero.cta}</Button>
+        <a class="more" href={`#${what.id}`}>{hero.more}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --surface: var(--black);
+    --ink: #fff;
+    --ink-soft: #b4b8bd;
+    position: relative;
+    height: 215svh;
+    background: var(--black);
+    color: var(--ink);
+  }
+
+  .hero[data-tone='light'] {
+    --surface: var(--paper);
+    --ink: #000;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: hidden;
+  }
+
+  .emblem {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The same emblem as a picture, only for browsers without WebGL or JavaScript. */
+  .still {
+    display: none;
+    position: absolute;
+    top: 46.5%;
+    right: calc((100% - min(100%, var(--page))) / 2 + var(--edge) - 1.5rem);
+    width: min(87svh, 48.4vw, 53rem);
+    height: auto;
+    translate: 0 -50%;
+  }
+
+  .hero:global(.is-static) .still,
+  :global(html:not(.js)) .still {
+    display: block;
+  }
+
+  .hero:global(.is-static) .emblem {
+    display: none;
+  }
+
+  @media (max-aspect-ratio: 95 / 100) {
+    .still {
+      top: var(--header);
+      right: 50%;
+      width: min(88vw, 100svh - 30rem);
+      translate: 50% 0;
+    }
+  }
+
+  .copy {
+    --surface: var(--black);
+    --ink: #fff;
+    position: absolute;
+    inset: auto 0 0;
+    padding-bottom: clamp(2rem, 6.5vh, 4.5rem);
+    color: #fff;
+    /* The script moves and fades it while the iris opens. */
+    will-change: opacity, translate;
+  }
+
+  /* The title has a gap too. The line that cuts it follows the blades of the emblem: to its
+     left are the real words; to its right, a copy moved along the cut, blurred next to the
+     edge as if seen through glass. The copies are not in the document. */
+  h1 {
+    --angle: 136deg;
+    --at: 57%;
+    /* Glyphs stick out of their box and a mask would trim them. */
+    --room: 0.16em;
+    position: relative;
+    /* Keeps the negative margin of .cut inside, so both halves start from the same point. */
+    display: flow-root;
+    width: max-content;
+    font-size: min(9.5vw, 15.4svh);
+    line-height: 0.97;
+  }
+
+  .cut,
+  .line {
+    display: block;
+  }
+
+  /* Without masks both halves would show whole, one over the other: older browsers get the
+     title uncut. */
+  @supports (mask-image: none) {
+    .cut,
+    h1::before,
+    h1::after {
+      padding: var(--room);
+    }
+
+    .cut {
+      margin: calc(var(--room) * -1);
+      mask-image: linear-gradient(var(--angle), #000 var(--at), transparent calc(var(--at) + 1px));
+      transform: translate(calc(var(--away, 0) * -0.24em), calc(var(--away, 0) * 0.25em));
+    }
+
+    h1::before,
+    h1::after {
+      content: attr(data-text);
+      content: attr(data-text) / '';
+      position: absolute;
+      inset: calc(var(--room) * -1);
+      white-space: pre;
+      pointer-events: none;
+      translate: 0.075em -0.078em;
+      /* The two halves drift apart as the iris opens. */
+      transform: translate(calc(var(--away, 0) * 0.24em), calc(var(--away, 0) * -0.25em));
+    }
+
+    h1::before {
+      color: transparent;
+      text-shadow:
+        0 -0.162em 0.006em rgb(255 255 255 / 0.02),
+        0 -0.144em 0.006em rgb(255 255 255 / 0.03),
+        0 -0.126em 0.006em rgb(255 255 255 / 0.05),
+        0 -0.108em 0.006em rgb(255 255 255 / 0.08),
+        0 -0.090em 0.006em rgb(255 255 255 / 0.12),
+        0 -0.072em 0.006em rgb(255 255 255 / 0.15),
+        0 -0.054em 0.006em rgb(255 255 255 / 0.19),
+        0 -0.036em 0.006em rgb(255 255 255 / 0.23),
+        0 -0.018em 0.006em rgb(255 255 255 / 0.25),
+        0 0 0.006em rgb(255 255 255 / 0.26),
+        0 0.018em 0.006em rgb(255 255 255 / 0.25),
+        0 0.036em 0.006em rgb(255 255 255 / 0.23),
+        0 0.054em 0.006em rgb(255 255 255 / 0.19),
+        0 0.072em 0.006em rgb(255 255 255 / 0.15),
+        0 0.090em 0.006em rgb(255 255 255 / 0.12),
+        0 0.108em 0.006em rgb(255 255 255 / 0.08),
+        0 0.126em 0.006em rgb(255 255 255 / 0.05),
+        0 0.144em 0.006em rgb(255 255 255 / 0.03),
+        0 0.162em 0.006em rgb(255 255 255 / 0.02);
+      mask-image: linear-gradient(
+        var(--angle),
+        transparent calc(var(--at) + 0.02em),
+        #000 calc(var(--at) + 0.032em),
+        #000 calc(var(--at) + 0.08em),
+        transparent calc(var(--at) + 0.2em)
+      );
+    }
+
+    h1::after {
+      mask-image: linear-gradient(
+        var(--angle),
+        transparent calc(var(--at) + 0.07em),
+        #000 calc(var(--at) + 0.2em)
+      );
+    }
+  }
+
+  p {
+    max-width: 29em;
+    margin-top: 1.75rem;
+    font-size: var(--text-lg);
+    line-height: 1.42;
+    color: var(--ink-soft);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .more {
+    padding-block: 0.75rem;
+    font-weight: 500;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgb(255 255 255 / 0.45);
+    text-underline-offset: 0.4em;
+    transition: text-decoration-color var(--fast);
+  }
+
+  .more:hover {
+    text-decoration-color: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) h1 {
+      animation: cut 1000ms var(--ease) 60ms backwards;
+    }
+
+    :global(.js) :is(p, .actions) {
+      animation: appear 420ms ease-out 120ms backwards;
+    }
+  }
+
+  @keyframes cut {
+    from {
+      clip-path: polygon(-5% -15%, -5% -15%, -20% 115%, -20% 115%);
+    }
+    to {
+      clip-path: polygon(-5% -15%, 125% -15%, 105% 115%, -20% 115%);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      height: auto;
+    }
+
+    .stage {
+      position: relative;
+    }
+  }
+
+  :global(html:not(.js)) .hero,
+  .hero:global(.is-static) {
+    height: auto;
+  }
+
+  /* Too short to hold the copy while the iris opens: it scrolls like any other section. */
+  @media (max-height: 34rem) {
+    .hero {
+      height: auto;
+    }
+
+    .stage {
+      position: relative;
+      height: auto;
+      min-height: 36rem;
+    }
+  }
+
+  @media (max-width: 40rem) and (min-height: 34.01rem) {
+    .hero {
+      height: 190svh;
+    }
+  }
+
+  /* On tall screens the title shares the height with the emblem above it. */
+  @media (max-aspect-ratio: 95 / 100) {
+    h1 {
+      font-size: min(15vw, 11svh);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    h1 {
+      font-size: min(17.5vw, 7.8svh);
+    }
+
+    /* Hardly visible at this size, and a repaint on every frame for a slow phone. */
+    .cut,
+    h1::before,
+    h1::after {
+      transform: none;
+    }
+
+    p {
+      margin-top: clamp(1rem, 3.2svh, 1.75rem);
+    }
+
+    .actions {
+      margin-top: clamp(1rem, 3.2svh, 1.75rem);
+    }
+  }
+</style>

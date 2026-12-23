@@ -1,0 +1,250 @@
+---
+import { useCopy } from '../i18n/index.ts';
+import Logo from './Logo.astro';
+import Triangle from './Triangle.astro';
+
+interface Props {
+  /** Home path of the current language. Empty on the home page itself. */
+  home?: string;
+}
+
+const { home = '' } = Astro.props;
+const { nav } = useCopy(Astro.currentLocale);
+const links = [...nav.links, nav.contact];
+---
+
+<a class="skip" href="#main">{nav.skip}</a>
+<header class="header" data-header>
+  <div class="bar">
+    <a class="brand" href={home || '#main'} aria-label={nav.home}><Logo /></a>
+    <nav class="links" aria-label={nav.label}>
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={`${home}#${link.id}`}>
+                <Triangle />
+                <span>{link.text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="language" href={nav.language.href} hreflang={nav.language.lang} lang={nav.language.lang} aria-label={nav.language.label}>
+      {nav.language.text}
+    </a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle data-close={nav.close}>
+      <span>{nav.open}</span>
+      <Triangle />
+    </button>
+  </div>
+</header>
+
+<div class="menu on-black" id="menu" data-menu hidden>
+  <nav aria-label={nav.label}>
+    <ul>
+      {
+        links.map((link, index) => (
+          <li style={`--i:${index}`}>
+            <a href={`${home}#${link.id}`}>{link.text}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <a class="menu-language" href={nav.language.href} hreflang={nav.language.lang} lang={nav.language.lang}>{nav.language.label}</a>
+</div>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 0;
+    left: var(--edge);
+    z-index: 30;
+    padding: 0.75rem 1.25rem;
+    background: #fff;
+    color: #000;
+    translate: 0 -110%;
+  }
+
+  .skip:focus {
+    translate: 0 0;
+  }
+
+  .header {
+    --surface: transparent;
+    --ink: #fff;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    color: var(--ink);
+    transition:
+      translate 420ms var(--ease),
+      color var(--fast);
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    transition: background-color var(--fast);
+  }
+
+  .header[data-hidden]:not(:focus-within) {
+    translate: 0 -100%;
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.2vw, 2.25rem);
+    height: var(--header);
+    max-width: var(--page);
+    margin-inline: auto;
+    padding-inline: var(--edge);
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .brand :global(.logo) {
+    height: 2.125rem;
+    width: auto;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(1rem, 2.2vw, 2.25rem);
+  }
+
+  .links a,
+  .language {
+    position: relative;
+    display: block;
+    padding-block: 0.75rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* The triangle appears under the link you are on or pointing at. */
+  .links :global(.triangle) {
+    position: absolute;
+    left: 50%;
+    bottom: -0.1rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: -0.25rem;
+    scale: 0;
+    rotate: 0deg !important;
+    transition: scale 260ms var(--ease);
+  }
+
+  .links a:is(:hover, :focus-visible, [aria-current]) :global(.triangle) {
+    scale: 1;
+  }
+
+  .toggle {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    margin-right: -0.5rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    font-weight: 500;
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: calc(var(--header) + 2rem) var(--edge) calc(2rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  .menu:not([hidden]) {
+    display: flex;
+  }
+
+  .menu ul {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .menu li a {
+    display: block;
+    padding-block: 0.6rem;
+    font-size: clamp(2rem, 10vw, 3rem);
+    font-stretch: var(--wide);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .menu-language {
+    align-self: start;
+    padding-block: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu:not([hidden]) {
+      animation: open 520ms var(--ease);
+    }
+
+    .menu:not([hidden]) li a {
+      animation: cut 620ms var(--ease) calc(90ms + var(--i) * 45ms) backwards;
+    }
+  }
+
+  @keyframes open {
+    from {
+      clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+    }
+    to {
+      clip-path: polygon(0 0, 100% 0, 100% 130%, 0 100%);
+    }
+  }
+
+  @keyframes cut {
+    from {
+      clip-path: polygon(0 0, 0 0, -30% 100%, 0 100%);
+    }
+    to {
+      clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%);
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .links,
+    .language {
+      display: none;
+    }
+
+    .toggle {
+      display: inline-flex;
+    }
+
+    .brand :global(.logo) {
+      height: 1.875rem;
+    }
+  }
+
+  /* Without JavaScript the menu cannot open: the links stay in the footer. */
+  :global(html:not(.js)) .toggle {
+    display: none;
+  }
+</style>
+
+<script>
+  import '../scripts/header.ts';
+</script>

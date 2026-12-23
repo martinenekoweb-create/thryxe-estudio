@@ -1,0 +1,17 @@
+---
+/** Section title. Each sentence starts on its own line. */
+interface Props {
+  text: string;
+}
+
+const sentences = Astro.props.text.split(/(?<=\.)\s+/);
+---
+
+<h2 data-cut>{sentences.map((sentence, i) => <Fragment>{i > 0 && ' '}<span>{sentence}</span></Fragment>)}</h2>
+
+<style>
+  span {
+    display: block;
+    text-wrap: balance;
+  }
+</style>

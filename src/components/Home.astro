@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+import Approach from './sections/Approach.astro';
+import Contact from './sections/Contact.astro';
+import Hero from './sections/Hero.astro';
+import Projects from './sections/Projects.astro';
+import What from './sections/What.astro';
+import Why from './sections/Why.astro';
+---
+
+<Base>
+  <Header />
+  <main id="main">
+    <Hero />
+    <What />
+    <Approach />
+    <Projects />
+    <Why />
+    <Contact />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import '../scripts/page.ts';
+  import '../scripts/contact.ts';
+  import '../scripts/field/index.ts';
+  import { mountHero } from '../scripts/hero.ts';
+
+  // The words go first: compiling the shaders waits until they are on screen.
+  requestAnimationFrame(() => setTimeout(mountHero, 120));
+</script>

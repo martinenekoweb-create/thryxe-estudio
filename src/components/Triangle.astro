@@ -1,0 +1,32 @@
+---
+/** The blue piece. It points up at rest and turns to "play" when its parent is active. */
+interface Props {
+  class?: string;
+}
+---
+
+<svg class:list={['triangle', Astro.props.class]} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+  <path d="M10 2.2 18.6 17H1.4Z" fill="var(--triangle)"></path>
+</svg>
+
+<style>
+  .triangle {
+    width: 0.8em;
+    height: 0.8em;
+    flex: none;
+    /* Turn around the centroid, not the middle of the box. */
+    transform-origin: 50% 60%;
+    transition: rotate 420ms var(--ease);
+  }
+
+  :global(:is(a, button):is(:focus-visible, [aria-expanded='true'], [aria-selected='true'])) > .triangle {
+    rotate: 90deg;
+  }
+
+  /* A touch screen keeps the last thing you tapped as hovered. */
+  @media (hover: hover) {
+    :global(:is(a, button):hover) > .triangle {
+      rotate: 90deg;
+    }
+  }
+</style>

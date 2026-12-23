@@ -1,0 +1,250 @@
+---
+import { useCopy } from '../../i18n/index.ts';
+import Title from '../Title.astro';
+import Anatomy from './Anatomy.astro';
+import Triangle from '../Triangle.astro';
+
+const { what } = useCopy(Astro.currentLocale);
+---
+
+<section class="what on-paper" id={what.id} data-surface tabindex="-1">
+  <div class="wrap intro">
+    <Title text={what.title} />
+    <p class="lead" data-fade>{what.lead}</p>
+  </div>
+
+  <Anatomy />
+
+  <div class="wrap chain" data-progress>
+    <div>
+      <h3 class="title" data-cut>{what.chain.title}</h3>
+      <p class="soft" data-fade>{what.chain.text}</p>
+    </div>
+    <div class="track">
+      <span class="runner" aria-hidden="true"><Triangle /></span>
+      <ol>
+        {
+          what.chain.steps.map((step) => (
+            <li>
+              <strong>{step.name}</strong>
+              <span>{step.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <div class="wrap deals">
+    <div>
+      <h3 class="title" data-cut>{what.deals.title}</h3>
+      <p class="soft" data-fade>{what.deals.text}</p>
+    </div>
+    <dl>
+      {
+        what.deals.items.map((item) => (
+          <div>
+            <dt>{item.name}</dt>
+            <dd class="soft">{item.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .what {
+    padding-block: var(--section);
+  }
+
+  .what:focus {
+    outline: none;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: var(--gap) clamp(2rem, 6vw, 7rem);
+    align-items: end;
+  }
+
+  .intro :global(h2) {
+    max-width: 13em;
+  }
+
+  /* The title rises into the light of the hero just as the last blade leaves the screen, so
+     there is never an empty one. The padding of the section counts: it is above the title.
+     It is ~ and not + because Astro may leave a script between both sections. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) {
+    :global(.js .hero:not(.is-static)) ~ .what {
+      --light: 45svh;
+      --rise: calc(var(--light) + var(--section));
+      scroll-margin-top: var(--rise);
+    }
+
+    :global(.js .hero:not(.is-static)) ~ .what .intro {
+      position: relative;
+      z-index: 1;
+      margin-top: calc(var(--rise) * -1);
+    }
+  }
+
+  /* On tall screens the light takes longer to reach the lower corners. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) and (max-aspect-ratio: 95 / 100) {
+    :global(.js .hero:not(.is-static)) ~ .what {
+      --light: 36svh;
+    }
+  }
+
+  /* The hero is shorter here. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) and (max-width: 40rem) {
+    :global(.js .hero:not(.is-static)) ~ .what {
+      --light: 32svh;
+    }
+  }
+
+  .chain,
+  .deals {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    gap: 2.5rem clamp(2rem, 6vw, 7rem);
+  }
+
+  .deals {
+    margin-top: clamp(5rem, 9vw, 9rem);
+  }
+
+  h3 + p {
+    max-width: 24em;
+    margin-top: 0.75rem;
+  }
+
+  .track {
+    --p: 0;
+    position: relative;
+    padding-top: 2.25rem;
+    /* The runner is as wide as its journey; without this it widens the page. */
+    overflow: clip;
+  }
+
+  .track::before {
+    content: '';
+    position: absolute;
+    inset: 0.55rem 0 auto;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* One run from the studio to the player. The script maps scroll to --p. */
+  .runner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    /* Distance from the first column to the fourth. */
+    width: calc((100% + var(--gap)) * 0.75);
+    translate: calc(var(--p) * 100%);
+  }
+
+  .runner :global(.triangle) {
+    display: block;
+    width: 1.125rem;
+    height: 1.125rem;
+    rotate: 90deg;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+  }
+
+  li strong,
+  li span {
+    display: block;
+  }
+
+  li + li strong {
+    color: var(--ink-soft);
+  }
+
+  li strong {
+    font-size: var(--text-xl);
+    font-stretch: var(--wide);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  li span {
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: 3fr 5fr;
+    gap: 0.35rem var(--gap);
+    align-items: baseline;
+    padding-block: 1.35rem;
+    border-top: 1px solid var(--line);
+  }
+
+  dl > div:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    font-size: var(--text-xl);
+    font-stretch: var(--wide);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 56rem) {
+    .intro,
+    .chain,
+    .deals {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    /* The same line, now downwards. */
+    .track {
+      padding: 0 0 0 2.25rem;
+    }
+
+    .track::before {
+      inset: 0.5rem auto 0.5rem 0.55rem;
+      width: 1px;
+      height: auto;
+    }
+
+    .runner {
+      top: 0.2rem;
+      width: auto;
+      height: 75%;
+      translate: 0 calc(var(--p) * 100%);
+    }
+
+    .runner :global(.triangle) {
+      rotate: 180deg;
+    }
+
+    ol {
+      grid-template-columns: 1fr;
+      /* All as tall as the tallest, so the runner stops at the last one. */
+      grid-auto-rows: 1fr;
+      gap: 0;
+    }
+
+    li {
+      min-height: 5.25rem;
+      padding-bottom: 1.35rem;
+    }
+
+    dl > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,368 @@
+---
+import { Image } from 'astro:assets';
+import hands from '../../assets/brand/hands.webp';
+import filmNarrow from '../../assets/sequences/hands-narrow.bin?url';
+import filmWide from '../../assets/sequences/hands-wide.bin?url';
+import { site } from '../../config/site.ts';
+import { useCopy } from '../../i18n/index.ts';
+import Film from '../Film.astro';
+import Title from '../Title.astro';
+import Button from '../Button.astro';
+import Triangle from '../Triangle.astro';
+import { sizes } from '../../lib/sizes.ts';
+
+const { contact } = useCopy(Astro.currentLocale);
+const { form } = contact;
+---
+
+<section class="contact on-paper" id={contact.id} data-surface tabindex="-1">
+  <div class="wrap grid">
+    <div class="text">
+      <Title text={contact.title} />
+      <p class="lead" data-fade>{contact.lead}</p>
+
+      <form
+        novalidate
+        data-contact
+        data-email={site.email}
+        data-subject={form.subject}
+        data-gap={form.gap}
+        data-gap-in={form.gapIn}
+        data-opened={form.opened}
+        data-missing={form.missing}
+        data-copied={form.copied}
+        data-company={form.company}
+      >
+        <fieldset>
+          <legend>{form.role}</legend>
+          <div class="roles">
+            {
+              form.roles.map((role, i) => (
+                <label>
+                  <input type="radio" name="role" value={role} checked={i === 0} />
+                  <span>
+                    <Triangle />
+                    {role}
+                  </span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+        <div class="pair">
+          <div class="field">
+            <label for="name">{form.name}</label>
+            <input id="name" name="name" autocomplete="name" required aria-describedby="name-error" />
+            <p class="error" id="name-error" data-text={form.errors.name}></p>
+          </div>
+          <div class="field">
+            <label for="company">{form.company} <span class="soft">({form.optional})</span></label>
+            <input id="company" name="company" autocomplete="organization" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">{form.message}</label>
+          <textarea id="message" name="message" rows="3" required aria-describedby="message-error"></textarea>
+          <p class="error" id="message-error" data-text={form.errors.message}></p>
+        </div>
+        <div class="actions">
+          <Button type="submit">{form.submit}</Button>
+          <button class="copy" type="button" data-copy>{form.copy}</button>
+        </div>
+        <p class="status" role="status" data-status></p>
+      </form>
+
+      {
+        site.email && (
+          <p class="direct">
+            {contact.direct} <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="hands" role="img" aria-label={contact.handsAlt} data-hands>
+    <div class="pose">
+      <Film wide={filmWide} narrow={filmNarrow}>
+        <Image src={hands} alt="" widths={[420, 640, 940, 1240]} sizes={sizes(53, 34)} quality={84} />
+      </Film>
+      <svg class="spark" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M22 12 90 50 22 88Z" fill="var(--triangle)"></path>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: clip;
+  }
+
+  .contact:focus {
+    outline: none;
+  }
+
+  .grid {
+    padding-block: var(--section);
+  }
+
+  .text {
+    position: relative;
+    z-index: 1;
+    width: 54%;
+  }
+
+  .text :global(h2) {
+    font-size: var(--text-3xl);
+  }
+
+  .lead {
+    margin-top: 1.5rem;
+    max-width: 30em;
+  }
+
+  form {
+    display: grid;
+    gap: 2.25rem;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  legend,
+  .field label {
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .roles label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .roles input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .roles label > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    color: var(--ink-soft);
+    transition: color var(--fast);
+  }
+
+  .roles label:hover > span,
+  .roles input:checked + span {
+    color: var(--ink);
+  }
+
+  .roles :global(.triangle path) {
+    fill: transparent;
+    stroke: currentColor;
+    stroke-width: 1.4;
+  }
+
+  .roles input:checked + span :global(.triangle) {
+    rotate: 90deg;
+  }
+
+  .roles input:checked + span :global(.triangle path) {
+    fill: var(--triangle);
+    stroke: var(--triangle);
+  }
+
+  .roles input:focus-visible + span {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.25rem var(--gap);
+  }
+
+  .field :is(input, textarea) {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.65rem 0;
+    border: 0;
+    border-bottom: 1px solid #6a6e72;
+    border-radius: 0;
+    background: none;
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    transition: border-color var(--fast);
+  }
+
+  .field textarea {
+    field-sizing: content;
+    min-height: 5.5rem;
+    resize: vertical;
+  }
+
+  .field :is(input, textarea):hover {
+    border-color: var(--ink);
+  }
+
+  .field :is(input, textarea):focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
+  .field :global([aria-invalid='true']) {
+    border-color: #b3261e;
+    box-shadow: 0 1px 0 #b3261e;
+  }
+
+  .error {
+    color: #9c1c15;
+    font-size: var(--text-sm);
+  }
+
+  .error:not(:empty) {
+    margin-top: 0.5rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+  }
+
+  .copy {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 500;
+    text-decoration: underline var(--line) 1px;
+    text-underline-offset: 0.4em;
+    transition: text-decoration-color var(--fast);
+  }
+
+  .copy:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .status {
+    min-height: 3.1em;
+    max-width: 32em;
+    margin-top: -1rem;
+    color: var(--ink-soft);
+  }
+
+  .direct {
+    margin-top: 1rem;
+  }
+
+  /* Two hands looking for each other. The missing piece lights up when they are about to touch. */
+  .hands {
+    --lit: 0;
+    --u: min(30vw, 27rem);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: max(4vw, (100vw - var(--page)) / 2 + 3rem);
+    width: var(--u);
+    pointer-events: none;
+  }
+
+  .pose {
+    --turn: 0deg;
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Measured on the original photo, where --u is 481 px. The gap between the fingers is in the
+     middle of the scene. */
+  .pose :global(.film) {
+    position: absolute;
+    top: calc(50% - var(--u) * 1.822);
+    left: calc(var(--u) * -0.063);
+    width: calc(var(--u) * 1.151);
+  }
+
+  .hands :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .spark {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--u) * 0.45);
+    width: calc(var(--u) * 0.135);
+    translate: -45% -50%;
+    scale: calc(0.4 + var(--lit) * 0.6);
+    rotate: calc((1 - var(--lit)) * -90deg - var(--turn));
+    opacity: var(--lit);
+    transition:
+      scale 520ms var(--ease),
+      rotate 520ms var(--ease),
+      opacity 200ms;
+  }
+
+  @media (max-width: 56rem) {
+    .text {
+      width: auto;
+    }
+
+    .grid {
+      padding-bottom: 0;
+    }
+
+    /* Lying down: one hand comes in from each side of the screen. */
+    .hands {
+      --u: min(46vw, 19rem);
+      position: relative;
+      right: auto;
+      width: 100%;
+      height: calc(var(--u) * 1.15);
+      margin-top: 2rem;
+    }
+
+    .pose {
+      --turn: 90deg;
+      inset: auto;
+      top: 50%;
+      left: 50%;
+      width: var(--u);
+      height: 100vw;
+      translate: -50% -50%;
+      rotate: var(--turn);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  :global(html:not(.js)) form {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hands {
+      --lit: 1;
+    }
+  }
+</style>
