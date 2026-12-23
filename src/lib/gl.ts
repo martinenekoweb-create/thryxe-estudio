@@ -1,4 +1,4 @@
-/** The little of WebGL2 that the emblem and the games share. */
+/** The little of WebGL2 that the opening, the pattern and the games share. */
 export interface Program {
   program: WebGLProgram;
   at(name: string): WebGLUniformLocation | null;
@@ -36,7 +36,8 @@ export async function createPrograms(
   if (parallel) {
     const done = (program: WebGLProgram): boolean => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
     while (!gl.isContextLost() && !programs.every(done)) {
-      await new Promise((next) => requestAnimationFrame(next));
+      // Not a frame: a tab opened in the background has none, and it can get ready meanwhile.
+      await new Promise((next) => setTimeout(next, 16));
     }
   }
 

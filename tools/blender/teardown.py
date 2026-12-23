@@ -7,7 +7,8 @@ Models: models/face.glb (Meshy, from a clay version of the brand's chrome head) 
 models/mechanism.glb (Sculta, from mechanism.sculta).
 
 Usage: blender -b --python-exit-code 1 -P teardown.py -- <out_dir> <wide|tall> [width] [samples] [frames] [only]
-`only` renders a few of them: "0,12,40" or "10-19".
+`only` renders a few of them: "0,12,40" or "10-19". With --mask it only draws where the block is, so
+pack.py can take the paper away.
 """
 
 import json
@@ -20,6 +21,8 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1 :]
+MASK = "--mask" in argv
+argv = [arg for arg in argv if arg != "--mask"]
 OUT = Path(argv[0])
 SHOT = argv[1]
 WIDTH = int(argv[2]) if len(argv) > 2 else 640
@@ -550,6 +553,17 @@ def studio(scene):
     bpy.context.collection.objects.link(floor)
 
 
+def silhouette(scene):
+    """Nothing but the outline of the block, on a transparent picture."""
+    scene.view_layers[0].material_override = material("flat", Base_Color=(0, 0, 0, 1))
+    bpy.data.objects["floor"].hide_render = True
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.cycles.use_denoising = False
+    scene.cycles.use_adaptive_sampling = False
+    scene.cycles.max_bounces = 0
+
+
 def ease(v):
     v = min(1.0, max(0.0, v))
     return v * v * v * (v * (v * 6 - 15) + 10)
@@ -626,6 +640,9 @@ def main():
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.compression = 30
+
+    if MASK:
+        silhouette(scene)
 
     stand = Matrix.Rotation(math.pi / 2, 4, "X")
 

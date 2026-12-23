@@ -7,7 +7,7 @@ import Triangle from '../Triangle.astro';
 const { projects, contact } = useCopy(Astro.currentLocale);
 ---
 
-<section class="projects on-black" id={projects.id} data-surface tabindex="-1">
+<section class="projects on-paper" id={projects.id} data-surface tabindex="-1">
   <div class="wrap">
     <div class="intro">
       <Title text={projects.title} />
@@ -30,7 +30,8 @@ const { projects, contact } = useCopy(Astro.currentLocale);
           ))
         }
       </ul>
-      <div class="screen">
+      <div class="screen on-black" data-dark>
+        <div class="ink" aria-hidden="true" data-ink></div>
         <div class="stage" data-stage>
           <canvas aria-hidden="true"></canvas>
         </div>
@@ -160,6 +161,19 @@ const { projects, contact } = useCopy(Astro.currentLocale);
     align-self: start;
   }
 
+  /* The black room of the games. Its edges are dots that grow until they close, so with the pattern
+     drawn the section needs no black of its own. */
+  .ink {
+    position: absolute;
+    inset: -1.25rem calc(var(--edge) * -1) -4.25rem 0;
+  }
+
+  @media (min-width: 56.01rem) {
+    :global(html[data-dots='live']) .screen {
+      background: none;
+    }
+  }
+
   .stage {
     position: absolute;
     inset: 0;
@@ -249,6 +263,10 @@ const { projects, contact } = useCopy(Astro.currentLocale);
       max-height: 54svh;
     }
 
+    .ink {
+      inset: 0;
+    }
+
     .stage {
       position: relative;
     }
@@ -262,6 +280,7 @@ const { projects, contact } = useCopy(Astro.currentLocale);
     /* A row of their own: the pieces never pass behind the words. */
     .controls {
       position: relative;
+      bottom: 0;
       justify-content: flex-end;
       padding-right: var(--edge);
     }

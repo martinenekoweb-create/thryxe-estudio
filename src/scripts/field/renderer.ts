@@ -20,9 +20,9 @@ export interface Painter {
 /** Floats per piece: place and size (4), orientation (4), brightness, depth and blue (3). */
 const STRIDE = 11;
 
-/** Steel pieces on a black mirror. Null when the browser cannot do it. */
+/** Steel pieces on a black mirror, the page itself. Null when the browser cannot do it. */
 export async function createRenderer(canvas: HTMLCanvasElement): Promise<Painter | null> {
-  const context = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const context = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
   if (!context) return null;
   const gl = context;
   const programs = await createPrograms(gl, [
@@ -73,7 +73,7 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<Painter
       const blue = pieces[0]!;
       const { width, height } = gl.canvas;
       gl.viewport(0, 0, width, height);
-      gl.clearColor(0, 0, 0, 1);
+      gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
 
@@ -85,6 +85,7 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<Painter
       gl.uniformMatrix3fv(piece.at('uAxes'), false, view.axes);
       gl.uniform3fv(piece.at('uEye'), view.eye);
       gl.uniform2f(piece.at('uResolution'), width, height);
+      gl.uniform1f(piece.at('uDark'), frame.dark / frame.width);
       gl.uniform4f(piece.at('uBlue'), blue.x, blue.y, blue.z, blue.alpha * Math.min(1, blue.size / 0.05));
       gl.uniform1f(piece.at('uSweep'), sweep);
       // A polished floor reflects more the closer you look to the horizon.
@@ -99,6 +100,7 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<Painter
       gl.bindVertexArray(ground);
       gl.uniformMatrix4fv(floor.at('uCamera'), false, view.matrix);
       gl.uniform2f(floor.at('uResolution'), width, height);
+      gl.uniform1f(floor.at('uDark'), frame.dark / frame.width);
       gl.uniform4f(floor.at('uBlue'), blue.x, blue.y, blue.z, blue.alpha * Math.min(1, blue.size / 0.05));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disable(gl.BLEND);

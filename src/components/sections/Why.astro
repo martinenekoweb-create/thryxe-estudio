@@ -11,8 +11,8 @@ import { sizes } from '../../lib/sizes.ts';
 const { why } = useCopy(Astro.currentLocale);
 ---
 
-<section class="why on-white" id={why.id} data-surface tabindex="-1">
-  <div class="figure" aria-hidden="true" data-drift>
+<section class="why on-paper" id={why.id} data-surface tabindex="-1">
+  <div class="figure dissolve" aria-hidden="true" data-drift>
     <Film wide={filmWide} narrow={filmNarrow}>
       <Image src={globe} alt="" widths={[480, 760, 1125]} sizes={sizes(86, 50)} quality={82} />
     </Film>

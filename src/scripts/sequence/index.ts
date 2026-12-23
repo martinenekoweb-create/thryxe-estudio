@@ -24,6 +24,7 @@ export function mountFilm(element: HTMLElement | null): (progress: number) => vo
   const canvas = element.querySelector('canvas')!;
   let player: Player | null = null;
   let near = false;
+  let moved = scrollY > 0;
   let progress = 0;
 
   function start(): void {
@@ -38,9 +39,18 @@ export function mountFilm(element: HTMLElement | null): (progress: number) => vo
       near = visible;
       if (!near) player?.rest();
       else if (player) player.seek(progress);
-      else start();
+      else if (moved) start();
     },
     { rootMargin: '130% 0px' },
+  );
+  // The first scene is close to the opening: whoever does not go down does not pay for it.
+  addEventListener(
+    'scroll',
+    () => {
+      moved = true;
+      if (near && !player) start();
+    },
+    { once: true, passive: true },
   );
   narrow.addEventListener('change', () => {
     if (!player) return;

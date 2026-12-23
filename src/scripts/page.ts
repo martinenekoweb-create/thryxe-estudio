@@ -14,7 +14,8 @@ const seen = new IntersectionObserver(
       seen.unobserve(target);
     }
   },
-  { rootMargin: '0px 0px -14% 0px' },
+  // Whatever is above the screen counts as seen: a fast scroll can jump over it between two frames.
+  { rootMargin: '9999999px 0px -14% 0px' },
 );
 for (const element of document.querySelectorAll('[data-cut], [data-fade]')) {
   const parent = element.parentElement!;

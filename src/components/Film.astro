@@ -31,4 +31,10 @@ const { wide, narrow } = Astro.props;
   .film:global(.is-ready) canvas {
     opacity: 1;
   }
+
+  /* Both are cut out, so the still picture has to go: it would show around the moving one. */
+  .film:global(.is-ready) :global(img) {
+    opacity: 0;
+    transition: opacity 0s 240ms;
+  }
 </style>

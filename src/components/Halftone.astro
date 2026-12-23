@@ -1,0 +1,30 @@
+---
+/** The dot pattern of the studio behind the whole page. The opening is the only thing that covers it. */
+import tone from '../assets/brand/tone.webp';
+---
+
+<canvas class="halftone" aria-hidden="true" data-halftone={tone.src}></canvas>
+
+<style>
+  .halftone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    /* As tall as the window gets, so it does not jump when a phone hides its address bar. */
+    height: 100lvh;
+    max-width: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+  }
+
+  .halftone[data-ready] {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  import '../scripts/halftone/index.ts';
+</script>

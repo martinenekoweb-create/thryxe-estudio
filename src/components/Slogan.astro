@@ -1,0 +1,56 @@
+---
+/** The slogan in the lettering of the studio: letters out of focus, printed in dots. */
+import drawing from '../assets/brand/slogan.webp';
+import { site } from '../config/site.ts';
+import { SLOGAN } from '../lib/slogan.ts';
+
+const { lines, margin, capital } = SLOGAN;
+if (lines.join(' ') !== site.tagline) {
+  throw new Error('The slogan is a drawing: write the new one in tools/brand/slogan.py and in src/lib/slogan.ts');
+}
+const size = `--across:${drawing.width / capital};--down:${drawing.height / capital};--margin:${margin}`;
+---
+
+<p class="slogan title" lang="en" style={size} data-quiet data-slogan={drawing.src}>
+  {lines.map((line) => <Fragment><span>{line}</span>{' '}</Fragment>)}
+  <canvas aria-hidden="true"></canvas>
+</p>
+
+<style>
+  .slogan {
+    /* Whoever uses it says how tall a capital letter is. */
+    position: relative;
+    width: calc(var(--cap) * (var(--across) - 2 * var(--margin)));
+    height: calc(var(--cap) * (var(--down) - 2 * var(--margin)));
+    font-size: calc(var(--cap) * 1.42);
+    line-height: calc(var(--cap) * 1.13);
+  }
+
+  span {
+    display: block;
+  }
+
+  canvas {
+    position: absolute;
+    top: calc(var(--cap) * var(--margin) * -1);
+    left: calc(var(--cap) * var(--margin) * -1);
+    display: none;
+    width: calc(var(--cap) * var(--across));
+    max-width: none;
+    height: calc(var(--cap) * var(--down));
+    pointer-events: none;
+  }
+
+  /* Only one of the two can be seen: the drawing or, where it cannot be drawn, the words. */
+  :global(html[data-dots='live']) .slogan:not([data-plain]) span {
+    opacity: 0;
+  }
+
+  :global(html[data-dots='live']) .slogan:not([data-plain]) canvas {
+    display: block;
+  }
+</style>
+
+<script>
+  import '../scripts/slogan.ts';
+</script>

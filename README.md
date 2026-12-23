@@ -1,6 +1,6 @@
 # Web de THRYXE STUDIOS
 
-Página estática en español (`/`) e inglés (`/en/`). Hecha con Astro, TypeScript y CSS propio, sin bibliotecas de animación ni 3D: todo el JavaScript de la página pesa unos 26 KB antes de comprimir.
+Página estática en español (`/`) e inglés (`/en/`). Hecha con Astro, TypeScript y CSS propio, sin bibliotecas de animación ni 3D: todo el JavaScript de la página pesa unos 51 KB, 22 una vez comprimido.
 
 ## Ponerla en marcha
 
@@ -29,22 +29,44 @@ Se abre en http://localhost:3250.
 ## Cambiar cosas
 
 - **Textos:** `src/i18n/es.ts` y `src/i18n/en.ts`. Si falta una clave en un idioma, `npm run check` avisa.
-- **Nombre, lema, correo y dominio:** `src/config/site.ts`.
+- **Nombre, correo y dominio:** `src/config/site.ts`.
+- **Lema:** es un dibujo, así que se cambia en tres sitios: `tools/brand/slogan.py`, `src/lib/slogan.ts` y `src/config/site.ts`. Si no coinciden, la web no compila y lo dice.
 - **Colores, tamaños y espacios:** al principio de `src/styles/global.css`.
-- **Logo:** `src/lib/emblem.ts`. De esas medidas salen el logo, el emblema 3D, el icono de la pestaña y la 404. Si cambia, ejecuta `npm run dev` y, en otra terminal, `node scripts/brand-assets.ts` para rehacer los iconos y la imagen de compartir.
+- **Logo:** `src/lib/emblem.ts`. De esas medidas salen el logo, el icono de la pestaña y la 404. Si cambia, o cambian la portada o el lema, ejecuta `npm run dev` y, en otra terminal, `node scripts/brand-assets.ts` para rehacer los iconos y la imagen de compartir.
 
 La dirección visual, la voz de los textos y sus reglas están en `docs/direccion-visual.md`.
 
 ## Cómo está hecha
 
-- `src/scripts/aperture/`: emblema del inicio, en WebGL2. Sin WebGL o sin JavaScript se ve una imagen fija.
-- `src/scripts/field/`: las siete formas de jugar. Cada una es una función en `modes.ts`.
-- `src/scripts/page.ts`: todo lo que responde al desplazamiento.
-- `tools/blender/teardown.py`: genera con Blender el juego que se abre por piezas, en versión ancha y alta.
-- `tools/sequences/pack.py`: convierte los fotogramas de Blender o los vídeos de `tools/sequences/clips/` en los archivos `.bin` que la web reproduce al bajar.
-- `tools/brand/stills.py`: prepara las imágenes fijas de la cabeza, el globo y las manos.
+Lo que se ve:
 
-Con "reducir movimiento" activado en el sistema, la web se muestra quieta y completa.
+- `src/components/sections/Hero.astro` y `src/scripts/fabric/`: la portada. Es el cartel de la marca a cualquier tamaño, con la tela viva en WebGL2.
+- `src/scripts/halftone/`: la trama de puntos que hace de fondo en toda la web menos en la portada. Solo se dibuja mientras la página se mueve, y se aparta de los textos (`zones.ts`).
+- `src/scripts/slogan.ts`: el lema del pie, impreso en puntos.
+- `src/scripts/sequence/`: los vídeos que avanzan y retroceden al bajar. Ninguno se descarga hasta que hace falta.
+- `src/scripts/field/`: las siete formas de jugar. Cada una es una función en `modes.ts`.
+- `src/scripts/page.ts`: todo lo demás que responde al desplazamiento.
+
+Sin WebGL, sin JavaScript, con «reducir movimiento» o con el ahorro de datos activado, la web se muestra quieta y completa.
+
+Lo que lo prepara, solo si cambian las imágenes. Cada archivo explica cómo se usa al principio:
+
+| Herramienta                 | Qué hace                                                                  |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `tools/brand/fabric.py`     | La tela del cartel sin letras, en tres formatos de pantalla               |
+| `tools/brand/halftone.py`   | Mide la trama original para poder dibujarla nítida a cualquier tamaño     |
+| `tools/brand/slogan.py`     | Dibuja el lema con la letra gorda y desenfocada de la marca               |
+| `tools/blender/teardown.py` | Genera con Blender el juego que se abre por piezas, y su silueta          |
+| `tools/sequences/cutout.py` | Separa cada figura de su fondo para que la trama se vea alrededor         |
+| `tools/sequences/pack.py`   | Convierte vídeos o fotogramas en los archivos `.bin` que reproduce la web |
+| `tools/sequences/stills.py` | Las imágenes fijas de esas mismas escenas                                 |
+| `scripts/brand-assets.ts`   | Los iconos y la imagen que se ve al compartir el enlace                   |
+
+## De dónde sale cada imagen
+
+- **Del estudio:** el cartel de la portada, la trama de puntos, la referencia de la letra del lema y las ilustraciones de la cabeza, las manos y el globo.
+- **Con IA, a partir de esas ilustraciones:** la ampliación (Canva), el movimiento de los tres vídeos (Kling, desde Higgsfield), la tela que falta a los lados del cartel (Runway) y la cara del juego por piezas (Meshy, desde Higgsfield).
+- **Hecho para la web:** el mecanismo del juego por piezas (Sculta), su animación (Blender) y las siete formas de jugar.
 
 ## Dependencias
 

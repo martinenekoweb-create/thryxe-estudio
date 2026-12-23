@@ -12,22 +12,37 @@ const AXES = ['pitch', 'yaw', 'zoom', 'x', 'y', 'z'] as const satisfies readonly
 
 const root = document.querySelector<HTMLElement>('[data-field]');
 if (root) {
+  const lines = [...root.querySelectorAll<HTMLButtonElement>('[data-line]')];
+  /** The line that was picked before the games were ready. */
+  let wanted: number | null = null;
+  let choose = (line: number): void => {
+    wanted = line;
+    press(lines, line);
+  };
+  lines.forEach((line, i) => line.addEventListener('click', () => choose(i)));
   // The shaders wait until the section is about to be seen.
   const approach = new IntersectionObserver(
     (entries) => {
       if (!entries.at(-1)!.isIntersecting) return;
       approach.disconnect();
-      void mount(root);
+      void mount(root, lines).then((play) => {
+        choose = play;
+        if (wanted !== null) play(wanted);
+      });
     },
     { rootMargin: '100% 0px' },
   );
   approach.observe(root);
 }
 
-async function mount(field: HTMLElement): Promise<void> {
+function press(lines: readonly HTMLElement[], current: number): void {
+  lines.forEach((line, i) => line.setAttribute('aria-pressed', String(i === current)));
+}
+
+/** Prepares the games and returns how to choose one. */
+async function mount(field: HTMLElement, lines: readonly HTMLElement[]): Promise<(line: number) => void> {
   const box = field.querySelector<HTMLElement>('[data-stage]')!;
   let canvas = box.querySelector('canvas')!;
-  const lines = [...field.querySelectorAll<HTMLButtonElement>('[data-line]')];
   const replay = field.querySelector<HTMLButtonElement>('[data-replay]')!;
   const pause = field.querySelector<HTMLButtonElement>('[data-pause]')!;
   const pauseText = pause.textContent!;
@@ -47,7 +62,7 @@ async function mount(field: HTMLElement): Promise<void> {
   });
 
   const stage: Stage = { x: 1, y: 1, pointer: { x: 0, y: 0 }, dice: new Float32Array(200) };
-  const frame: Frame = { width: 1, height: 1, x: 0, y: 0, unit: 1 };
+  const frame: Frame = { width: 1, height: 1, x: 0, y: 0, unit: 1, dark: 0 };
   const pieces: Pose[] = Array.from({ length: PIECES }, blank);
   const goal = blank();
   const camera: Camera = { pitch: 1, yaw: 0, zoom: 1, x: 0, y: 0, z: 0 };
@@ -78,7 +93,7 @@ async function mount(field: HTMLElement): Promise<void> {
     time = again ? -0.4 : -LINE_UP;
     if (!again) sweep = -1.5;
     for (let i = 0; i < stage.dice.length; i++) stage.dice[i] = Math.random();
-    lines.forEach((line, i) => line.setAttribute('aria-pressed', String(i === next)));
+    press(lines, next);
     if (still) settle();
     else if (paused) setPaused(false);
     wake();
@@ -106,6 +121,7 @@ async function mount(field: HTMLElement): Promise<void> {
     frame.x = inner.left - outer.left + inner.width / 2;
     frame.y = inner.top - outer.top + inner.height / 2;
     frame.unit = Math.min(inner.width, inner.height);
+    frame.dark = inner.left - outer.left;
     stage.x = inner.width / frame.unit / 2;
     stage.y = inner.height / frame.unit / 2;
     const wanted = Math.min(devicePixelRatio || 1, 2);
@@ -214,12 +230,6 @@ async function mount(field: HTMLElement): Promise<void> {
     if (still) settle();
   }
 
-  lines.forEach((line, i) =>
-    line.addEventListener('click', () => {
-      auto = false;
-      start(i);
-    }),
-  );
   replay.addEventListener('click', () => {
     auto = false;
     start(mode);
@@ -259,4 +269,8 @@ async function mount(field: HTMLElement): Promise<void> {
   }
   start(0);
   field.dataset.ready = '';
+  return (line) => {
+    auto = false;
+    start(line);
+  };
 }

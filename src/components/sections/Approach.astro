@@ -12,7 +12,7 @@ import { sizes } from '../../lib/sizes.ts';
 const { approach } = useCopy(Astro.currentLocale);
 ---
 
-<section class="approach on-mist" id={approach.id} data-surface tabindex="-1">
+<section class="approach on-paper" id={approach.id} data-surface tabindex="-1">
   <div class="wrap grid">
     <div class="text">
       <Title text={approach.title} />
@@ -20,7 +20,7 @@ const { approach } = useCopy(Astro.currentLocale);
       <ol data-steps>
         {
           approach.steps.map((step) => (
-            <li>
+            <li data-quiet>
               <Triangle />
               <h3>{step.name}</h3>
               <p>{step.text}</p>
@@ -31,7 +31,7 @@ const { approach } = useCopy(Astro.currentLocale);
     </div>
   </div>
   {/* The hand comes down as you read the steps, and lets you see what it was covering. */}
-  <div class="figure" aria-hidden="true" data-head>
+  <div class="figure dissolve at-end" aria-hidden="true" data-head>
     <Film wide={filmWide} narrow={filmNarrow}>
       <Image src={head} alt="" widths={[400, 640, 880, 1200]} sizes={sizes(64, 36)} quality={80} />
     </Film>

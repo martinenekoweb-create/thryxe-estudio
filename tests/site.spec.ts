@@ -14,6 +14,24 @@ async function readThrough(page: Page): Promise<void> {
   });
 }
 
+/** The colour of a piece of the page, as the reader sees it: the darkest and the average grey. */
+async function greys(page: Page, clip: { x: number; y: number; width: number; height: number }) {
+  const shot = await page.screenshot({ clip });
+  return page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const { data: bytes } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    let darkest = 255;
+    let sum = 0;
+    for (let i = 1; i < bytes.length; i += 4) {
+      darkest = Math.min(darkest, bytes[i]!);
+      sum += bytes[i]!;
+    }
+    return { darkest, average: sum / (bytes.length / 4) };
+  }, shot.toString('base64'));
+}
+
 for (const path of PAGES) {
   test(`${path} loads clean and fits the screen`, async ({ page }) => {
     const problems: string[] = [];
@@ -82,30 +100,23 @@ for (const [path, plans] of Object.entries(PLANS)) {
   });
 }
 
-test('the emblem draws and the opening ends in the colour of the next section', async ({ page }) => {
+test('the fabric of the opening moves and ends as the paper of the page', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('canvas[data-ready]')).toHaveCount(1);
-  const colours = await page.evaluate(async () => {
+  await expect(page.locator('.hero canvas[data-ready]')).toHaveCount(1);
+  const tone = await page.evaluate(async () => {
     const hero = document.querySelector<HTMLElement>('[data-hero]')!;
     scrollTo({ top: hero.offsetHeight - innerHeight, behavior: 'instant' });
-    await new Promise((done) => setTimeout(done, 500));
-    return { tone: hero.dataset.tone, next: getComputedStyle(document.querySelector('.what')!).backgroundColor };
+    await new Promise((done) => setTimeout(done, 700));
+    return hero.dataset.tone;
   });
-  expect(colours).toEqual({ tone: 'light', next: 'rgb(239, 239, 239)' });
-  const shot = await page.screenshot({ clip: { x: 5, y: 300, width: 4, height: 4 } });
-  const pixel = await page.evaluate(async (data) => {
-    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-    const canvas = new OffscreenCanvas(1, 1);
-    const context = canvas.getContext('2d')!;
-    context.drawImage(bitmap, 0, 0);
-    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
-  }, shot.toString('base64'));
-  for (const channel of pixel) expect(Math.abs(channel - 239)).toBeLessThanOrEqual(1);
+  expect(tone).toBe('light');
+  const paper = await greys(page, { x: 5, y: 300, width: 4, height: 4 });
+  expect(Math.abs(paper.average - 239)).toBeLessThanOrEqual(1);
 });
 
 test('the next title arrives with the light, so the screen is never empty', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('canvas[data-ready]')).toHaveCount(1);
+  await expect(page.locator('.hero canvas[data-ready]')).toHaveCount(1);
   await page.evaluate(() => {
     const hero = document.querySelector<HTMLElement>('[data-hero]')!;
     scrollTo({ top: (hero.offsetHeight - innerHeight) * 0.88, behavior: 'instant' });
@@ -118,7 +129,6 @@ test('the next title arrives with the light, so the screen is never empty', asyn
 test('the hero title is read once and fits the screen before its font arrives', async ({ page }) => {
   await page.route('**/*.woff2', (route) => route.abort());
   await page.goto('/');
-  // The copies that draw the cut are not for screen readers.
   const title = page.getByRole('heading', { level: 1, name: 'El juego que le falta a tu casino.', exact: true });
   await expect(title).toBeVisible();
   const end = await title.evaluate((element) => {
@@ -139,13 +149,15 @@ test('choosing a line plays it, and it can be paused', async ({ page }) => {
   const pause = page.locator('[data-pause]');
   await pause.click();
   await expect(pause).toHaveText('Reanudar');
-  const picture = () => page.locator('[data-field] canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  // The pattern behind settles a moment after the last click.
+  await page.waitForTimeout(3000);
+  const picture = () => page.locator('[data-stage]').screenshot();
   const before = await picture();
   await page.waitForTimeout(250);
-  expect(await picture()).toBe(before);
+  expect(before.equals(await picture()), 'paused').toBe(true);
   await pause.click();
-  await page.waitForTimeout(250);
-  expect(await picture()).not.toBe(before);
+  await page.waitForTimeout(400);
+  expect(before.equals(await picture()), 'playing').toBe(false);
 });
 
 test('the form asks for what is missing and never claims it sent something', async ({ page }) => {
@@ -196,8 +208,42 @@ test('the page still reads without JavaScript', async ({ browser }) => {
   await page.goto('/');
   for (const text of ['Tú pones el casino.', 'Tus datos dicen', 'Solo lo que puedes evaluar'])
     await expect(page.getByRole('heading', { name: text })).toBeVisible();
-  await expect(page.locator('.still')).toBeVisible();
+  await expect(page.locator('[data-cloth]')).toBeVisible();
   await context.close();
+});
+
+test('the slogan is printed in dots and stays written for whoever cannot see them', async ({ page }) => {
+  await page.goto('/');
+  const slogan = page.locator('[data-slogan]');
+  await expect(slogan).toHaveText(/^\s*Original Games\. Built to Compete\.\s*$/);
+  await slogan.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(slogan.locator('canvas')).toHaveAttribute('data-ready', '');
+  await page.waitForTimeout(1500);
+  const box = (await slogan.boundingBox())!;
+  // The first letter is a ring: paper in the middle and ink around.
+  const capital = box.height / 4.39;
+  const spot = (x: number, y: number) => ({
+    x: box.x + capital * x - 2,
+    y: box.y + capital * y - 2,
+    width: 4,
+    height: 4,
+  });
+  expect((await greys(page, spot(0.52, 0.5))).average).toBeGreaterThan(200);
+  expect((await greys(page, spot(0.14, 0.5))).average).toBeLessThan(40);
+});
+
+test('the slogan is still there when the browser cannot draw it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: unknown) {
+      return kind === 'webgl2' ? null : Reflect.apply(getContext, this, [kind, options]);
+    } as typeof getContext;
+  });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-dots', 'plain');
+  await page.locator('[data-slogan]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-slogan] span').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('[data-slogan] canvas')).toBeHidden();
 });
 
 test('an unknown address explains itself', async ({ page }) => {
@@ -270,7 +316,7 @@ test('with an address configured, the form opens an email already written', asyn
   await expect(page.locator('[data-status]')).toContainText('studio@example.com');
 });
 
-test('the emblem and the games keep playing when the browser reports several scroll changes at once', async ({
+test('the fabric and the games keep playing when the browser reports several scroll changes at once', async ({
   page,
 }) => {
   // A busy phone groups the notices, oldest first. Here every notice comes with all the previous ones.
@@ -286,7 +332,7 @@ test('the emblem and the games keep playing when the browser reports several scr
       }
     };
   });
-  // Reloading halfway down: the browser returns to the same place and the emblem starts out of sight.
+  // Reloading halfway down: the browser returns to the same place and the fabric starts out of sight.
   await page.goto('/');
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await page.reload();
@@ -304,5 +350,206 @@ test('the emblem and the games keep playing when the browser reports several scr
   await page.locator('.screen').evaluate((screen) => screen.scrollIntoView({ block: 'center', behavior: 'instant' }));
   expect.soft(await moves('.screen canvas'), 'games').toBe(true);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  expect.soft(await moves('.hero canvas'), 'emblem').toBe(true);
+  expect.soft(await moves('.hero canvas'), 'fabric').toBe(true);
+});
+
+test.describe('films that move with the page', () => {
+  const picture = (page: Page) =>
+    page.locator('[data-anatomy] [data-film] canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+
+  /** Takes the scene of the open game to a point of its journey, from 0 to 1, and lets it settle. */
+  async function open(page: Page, progress: number): Promise<void> {
+    await page.evaluate((at) => {
+      const scene = document.querySelector<HTMLElement>('[data-anatomy]')!;
+      const top = scene.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (scene.offsetHeight - innerHeight) * at, behavior: 'instant' });
+    }, progress);
+    await page.waitForTimeout(1800);
+  }
+
+  test('the game opens on the way down and closes on the way up', async ({ page }) => {
+    await page.goto('/');
+    await open(page, 0.2);
+    await expect(page.locator('[data-anatomy] [data-film]')).toHaveClass(/is-ready/);
+    const closed = await picture(page);
+    await open(page, 0.6);
+    expect(await picture(page)).not.toBe(closed);
+    await open(page, 0.2);
+    expect(await picture(page)).toBe(closed);
+  });
+
+  test('each layer has its text', async ({ page, isMobile }) => {
+    await page.goto('/');
+    const on = () =>
+      page.locator('[data-label]').evaluateAll((all) => all.flatMap((e, i) => (e.matches('.is-on') ? [i] : [])));
+    await open(page, 0.2);
+    // On phones there is only room for the text of the layer in front.
+    expect(await on()).toEqual(isMobile ? [0] : []);
+    await open(page, 1);
+    expect(await on()).toEqual(isMobile ? [4] : [0, 1, 2, 3, 4]);
+  });
+
+  test('the head, the globe and the hands are ready when they are seen', async ({ page }) => {
+    await page.goto('/');
+    for (const name of ['head', 'drift', 'hands']) {
+      const scene = page.locator(`[data-${name}]`);
+      await scene.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect(scene.locator('[data-film]'), name).toHaveClass(/is-ready/, { timeout: 10_000 });
+    }
+  });
+
+  test('nothing is downloaded before it is needed', async ({ page }) => {
+    const films: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('.bin')) films.push(request.url());
+    });
+    await page.goto('/');
+    await page.waitForTimeout(1500);
+    expect(films).toEqual([]);
+    // Only the first scene is close to the opening.
+    await page.evaluate(() => scrollTo({ top: 4, behavior: 'instant' }));
+    await expect.poll(() => films.length).toBe(1);
+    expect(films[0]).toContain('anatomy');
+  });
+
+  for (const saving of ['motion', 'data'] as const) {
+    test(`the still pictures stay for whoever saves ${saving}`, async ({ page }) => {
+      const films: string[] = [];
+      page.on('request', (request) => {
+        if (request.url().endsWith('.bin')) films.push(request.url());
+      });
+      if (saving === 'motion') await page.emulateMedia({ reducedMotion: 'reduce' });
+      else {
+        await page.addInitScript(() => {
+          Object.defineProperty(navigator, 'connection', {
+            value: Object.assign(new EventTarget(), { saveData: true }),
+          });
+        });
+      }
+      await page.goto('/');
+      await readThrough(page);
+      expect(films).toEqual([]);
+      const hidden = await page
+        .locator('[data-film] img')
+        .evaluateAll((all) => all.filter((image) => getComputedStyle(image).opacity !== '1').length);
+      expect(hidden).toBe(0);
+    });
+  }
+});
+
+test.describe('the pattern behind the page', () => {
+  /** Leaves a part of the page in the middle of the screen, with everything already at rest. */
+  async function settle(page: Page, selector: string): Promise<void> {
+    await page
+      .locator(selector)
+      .first()
+      .evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(1600);
+  }
+
+  test('it is under every section but the opening', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-dots', 'live');
+    const covered = await page
+      .locator('main > section:not([data-hero]), footer')
+      .evaluateAll((all) => all.filter((e) => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)').length);
+    expect(covered).toBe(0);
+    for (const id of ['metodo', 'contacto']) {
+      await settle(page, `#${id}`);
+      const { width, height } = page.viewportSize()!;
+      const { darkest, average } = await greys(page, { x: 0, y: 0, width, height });
+      expect(darkest, id).toBeLessThan(12);
+      expect(average, id).toBeGreaterThan(120);
+    }
+  });
+
+  /** The lines of text on the screen that have something dark behind them. */
+  async function stained(page: Page): Promise<string[]> {
+    const veil = await page.addStyleTag({
+      content: `
+        .header { visibility: hidden !important }
+        main *, footer * { color: transparent !important; border-color: transparent !important; transition: none !important }`,
+    });
+    const shot = await page.screenshot();
+    const found = await page.evaluate(async (data) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+      context.drawImage(bitmap, 0, 0);
+      const scale = bitmap.width / innerWidth;
+      const lines: string[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const { parentElement: owner, textContent } = walker.currentNode;
+        if (!textContent!.trim() || !owner!.closest('main, footer')) continue;
+        if (owner!.closest('[data-hero], [data-dark], .sr-only, .button')) continue;
+        if (!owner!.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        for (const { x, y, width, height } of range.getClientRects()) {
+          if (width < 4 || y < 0 || y + height > innerHeight || x < 0 || x + width > innerWidth) continue;
+          // On phones the list goes under the screen of the games.
+          if (document.elementFromPoint(x + width / 2, y + height / 2)?.closest('[data-dark]')) continue;
+          const area = [x, y, width, height].map((value) => Math.round(value * scale)) as [
+            number,
+            number,
+            number,
+            number,
+          ];
+          const { data: bytes } = context.getImageData(...area);
+          let darkest = 255;
+          for (let k = 1; k < bytes.length; k += 4) darkest = Math.min(darkest, bytes[k]!);
+          if (darkest < 195) lines.push(`${textContent!.trim().slice(0, 40)}: ${darkest}`);
+        }
+      }
+      return lines;
+    }, shot.toString('base64'));
+    await veil.evaluate((style) => (style as HTMLStyleElement).remove());
+    return found;
+  }
+
+  test('it is drawn while the page moves and rests afterwards', async ({ page }) => {
+    await page.addInitScript(() => {
+      const { prototype } = WebGL2RenderingContext;
+      const { drawArrays } = prototype;
+      prototype.drawArrays = function (...values: Parameters<typeof drawArrays>) {
+        if ((this.canvas as HTMLCanvasElement).matches('[data-halftone]')) {
+          document.documentElement.dataset.draws = String(Number(document.documentElement.dataset.draws ?? 0) + 1);
+        }
+        drawArrays.apply(this, values);
+      };
+    });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-dots', 'live');
+    const draws = () => page.evaluate(() => Number(document.documentElement.dataset.draws ?? 0));
+    await page.waitForTimeout(1200);
+    // The opening covers it.
+    expect(await draws()).toBe(0);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight / 2, behavior: 'instant' }));
+    await expect.poll(draws).toBeGreaterThan(10);
+    // The folds take a few seconds to settle after a jump like that.
+    await page.waitForTimeout(5000);
+    const settled = await draws();
+    await page.waitForTimeout(1000);
+    expect(await draws()).toBe(settled);
+  });
+
+  test('no dot gets behind the words', async ({ page }) => {
+    await page.goto('/');
+    await readThrough(page);
+    const places = [
+      '.what h2',
+      '.chain',
+      '.deals',
+      '.approach h2',
+      '.approach ol',
+      '.catalogue',
+      '.why .text',
+      '.contact form',
+      'footer',
+    ];
+    for (const place of places) {
+      await settle(page, place);
+      expect.soft(await stained(page), place).toEqual([]);
+    }
+  });
 });

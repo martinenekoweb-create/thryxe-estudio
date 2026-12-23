@@ -15,7 +15,7 @@ const viewBox = variant === 'emblem' ? EMBLEM_VIEWBOX : '337 628.5 1886.5 372';
   {BLADES.map((blade) => <path d={toPath(blade.points)} fill={blade.id === 'triangle' ? 'var(--triangle)' : undefined} />)}
   {
     variant !== 'emblem' && (
-      <g transform={variant === 'compact' ? 'translate(0 38.5)' : undefined}>
+      <g class="wordmark" transform={variant === 'compact' ? 'translate(0 38.5)' : undefined}>
         {WORDMARK_PATHS.map((d) => (
           <path d={d} />
         ))}

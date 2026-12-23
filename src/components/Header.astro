@@ -14,7 +14,7 @@ const links = [...nav.links, nav.contact];
 ---
 
 <a class="skip" href="#main">{nav.skip}</a>
-<header class="header" data-header>
+<header class="header" data-header data-poster={home ? undefined : ''}>
   <div class="bar">
     <a class="brand" href={home || '#main'} aria-label={nav.home}><Logo /></a>
     <nav class="links" aria-label={nav.label}>
@@ -114,6 +114,15 @@ const links = [...nav.links, nav.contact];
   .brand :global(.logo) {
     height: 2.125rem;
     width: auto;
+  }
+
+  /* The poster already says the name, far larger. */
+  .brand :global(.wordmark) {
+    transition: opacity 300ms ease-out;
+  }
+
+  .header[data-poster] .brand :global(.wordmark) {
+    opacity: 0;
   }
 
   ul {
@@ -239,9 +248,14 @@ const links = [...nav.links, nav.contact];
     }
   }
 
-  /* Without JavaScript the menu cannot open: the links stay in the footer. */
+  /* Without JavaScript the menu cannot open, so the links stay in the footer, and the header
+     cannot change its colours: it stays over the poster. */
   :global(html:not(.js)) .toggle {
     display: none;
+  }
+
+  :global(html:not(.js)) .header {
+    position: absolute;
   }
 </style>
 

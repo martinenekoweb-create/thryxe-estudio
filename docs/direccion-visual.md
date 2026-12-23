@@ -2,42 +2,52 @@
 
 ## Idea
 
-El emblema de THRYXE es un diafragma: seis palas y una de ellas, azul. La web lo trata como un mecanismo y no como un dibujo. Al entrar está cerrado, en negro. Al bajar se abre y deja ver lo que hay dentro: un juego. La pieza azul es la que completa la figura, y de ahí sale el mensaje de la web: el juego que le falta al catálogo del cliente.
+La portada es el cartel de la marca: THRYXE detrás de una tela que se mueve. Al bajar, la tela se aclara, se come las letras y deja a la vista el papel de la web, que está impreso con la trama de puntos del estudio.
+
+La pieza que une todo es el triángulo azul del logotipo. Es la que completa la figura, y de ahí sale el mensaje de la web: el juego que le falta al catálogo del cliente.
 
 ## Reglas
 
 1. **El azul solo existe como triángulo.** Ni textos, ni fondos, ni bordes, ni degradados azules. Es la pieza que pone el juego en marcha: gira de ▲ a ▶ cuando algo se puede activar.
-2. **Una pieza memorable por sección como mucho**, y siempre para explicar algo. El resto es tipografía y aire.
-3. **Dos mundos, los de la marca:** negro con acero cepillado, y gris claro con cromo. Se alternan para dar ritmo.
-4. **Los cortes siguen el ángulo de las palas (46°).** Titulares e imágenes aparecen con ese corte, no con el típico fundido hacia arriba.
+2. **Un solo fondo para toda la web: la trama de puntos**, tal como la dibujó el estudio. La única excepción es la portada, que tiene su propia imagen.
+3. **Donde hay algo que leer no hay puntos.** Se hacen pequeños hasta desaparecer alrededor de cada texto, de cada campo y de cada botón. Hay una prueba automática que lo vigila.
+4. **Nada termina en un borde recto sobre la trama.** Las figuras van recortadas, las que se cortan se deshacen en puntos y la pantalla negra de los juegos son esos mismos puntos, que crecen hasta cerrarse.
+5. **El movimiento es del lector.** La página al bajar mueve los pliegues de la trama, los vídeos y el enfoque del lema. Cuando se para, todo se queda quieto. Solo la tela de la portada y los juegos se mueven por su cuenta, y los juegos se pueden pausar.
+6. **Una pieza memorable por sección como mucho**, y siempre para explicar algo. El resto es tipografía y aire.
+7. **Los titulares aparecen con el corte de las palas del emblema (46°)**, no con el típico fundido hacia arriba.
 
 ## Color
 
-| Nombre    | Valor     | Uso                                                          |
-| --------- | --------- | ------------------------------------------------------------ |
-| Negro     | `#000000` | Portada, Formas de jugar y pie                               |
-| Papel     | `#EFEFEF` | Qué recibes y Contacto; es el gris de la imagen de las manos |
-| Niebla    | `#C9C9C9` | Método; es el fondo de la imagen de la cabeza                |
-| Blanco    | `#FFFFFF` | Por qué THRYXE; es el fondo de la imagen del globo           |
-| Acero     | `#A9ADB2` | Texto secundario sobre negro                                 |
-| Triángulo | `#00C8F0` | Solo el triángulo                                            |
+| Nombre    | Valor     | Uso                                              |
+| --------- | --------- | ------------------------------------------------ |
+| Negro     | `#000000` | Portada, pantalla de los juegos, puntos y textos |
+| Papel     | `#EFEFEF` | El fondo de toda la web, debajo de los puntos    |
+| Grafito   | `#505357` | Texto secundario sobre papel                     |
+| Acero     | `#A9ADB2` | Texto secundario sobre negro                     |
+| Triángulo | `#00C8F0` | Solo el triángulo                                |
 
-Los tres claros salen de medir tus imágenes. Así se funden con la página sin recortes ni marcos.
+## La trama
+
+Sale de la imagen del estudio: dos familias de filas cuya separación y cuyo ángulo cambian de una esquina a otra. `tools/brand/halftone.py` las mide y la web las vuelve a dibujar, así que los puntos son nítidos en cualquier pantalla. El margen con el original es de un 1,6 % y un 2,4 % según la familia.
+
+- Los puntos nacen debajo de la portada, donde la tela ya se ha convertido en papel.
+- Con «reducir movimiento», la trama está quieta y solo acompaña a la página.
+- Los navegadores que no pueden dibujarla muestran una trama de puntos grises, fija.
 
 ## Tipografía
 
 Hubot Sans, una sola familia variable (licencia OFL), con tres voces:
 
-| Voz       | Ancho y peso                 | Dónde                                                   |
-| --------- | ---------------------------- | ------------------------------------------------------- |
-| Titulares | 75 % y 900, en mayúsculas    | Portada, secciones, bloques dentro de ellas, 404 y lema |
-| Nombres   | 118 % y 500                  | Pasos, capas, categorías, acuerdos y menú               |
-| Texto     | 100 % y 400 (500 en botones) | Todo lo demás                                           |
+| Voz       | Ancho y peso                 | Dónde                                             |
+| --------- | ---------------------------- | ------------------------------------------------- |
+| Titulares | 75 % y 900, en mayúsculas    | Portada, secciones, bloques dentro de ellas y 404 |
+| Nombres   | 118 % y 500                  | Pasos, capas, categorías, acuerdos y menú         |
+| Texto     | 100 % y 400 (500 en botones) | Todo lo demás                                     |
 
-La voz de los titulares sale de las referencias que reunió el estudio: letra negra, estrecha y en mayúsculas, con un corte en diagonal que desplaza y desenfoca una mitad, como un cristal. Esos carteles y logotipos son de otras personas, así que no se usan sus letras: se llega al mismo carácter con la familia que la web ya tenía.
+La voz de los titulares sale de las referencias que reunió el estudio: letra negra, estrecha y en mayúsculas. Esos carteles y logotipos son de otras personas, así que no se usan sus letras: se llega al mismo carácter con la familia que la web ya tenía.
 
-- **El corte solo está en la portada.** Es el hueco del que habla el titular y sigue el ángulo de las palas. Al bajar, las dos mitades se separan mientras se abre el emblema. Los navegadores que no saben dibujarlo muestran el titular entero.
-- **Interlineado de 0,97, y de 1,05 en español.** Con menos, los acentos de las mayúsculas tocan la línea de arriba. La portada se queda en 0,97, así que su titular no debe llevar acentos en la segunda ni en la tercera línea.
+- **El lema tiene letra propia:** gorda, redonda y desenfocada, impresa en puntos. Está dibujada para la web a partir de la referencia del estudio, con las letras que el lema necesita. Solo se usa ahí, en el pie y en la imagen para compartir. Llega como una nube de puntos y se enfoca al bajar. Debajo sigue estando el texto, para lectores de pantalla, para buscadores y para navegadores que no pueden dibujarla.
+- **Interlineado de 0,97, y de 1,05 en español.** Con menos, los acentos de las mayúsculas tocan la línea de arriba.
 - **Mientras llega la letra** se ve una del sistema igual de estrecha (Impact o, si no está, Arial reducida). Así el titular no sale cortado ni cambia de sitio.
 
 ## Voz
@@ -52,14 +62,15 @@ La web habla al cliente: casinos, plataformas y agregadores.
 
 ## Recorrido
 
-| Sección         | Mundo  | Pieza                                             | Pregunta del cliente que responde          |
-| --------------- | ------ | ------------------------------------------------- | ------------------------------------------ |
-| Inicio          | Negro  | Emblema de acero en tiempo real; se abre al bajar | ¿Pueden ayudarme a mejorar mi negocio?     |
-| Qué recibes     | Papel  | Un juego despiezado en cinco capas                | ¿Qué pueden aportar a mi empresa?          |
-| Método          | Niebla | Cabeza de cromo y línea de pasos                  | ¿Entienden mis problemas?                  |
-| Formas de jugar | Negro  | Un campo de triángulos con siete comportamientos  | ¿Ven oportunidades que yo no estoy viendo? |
-| Por qué THRYXE  | Blanco | Globo de mármol                                   | ¿Por qué debería trabajar con ellos?       |
-| Contacto        | Papel  | Dos manos que se acercan al triángulo             | ¿Cómo empiezo?                             |
+| Sección         | Pieza                                                                 | Pregunta del cliente que responde          |
+| --------------- | --------------------------------------------------------------------- | ------------------------------------------ |
+| Inicio          | El cartel de la marca, con la tela en movimiento                      | ¿Pueden ayudarme a mejorar mi negocio?     |
+| Qué recibes     | Un juego que se abre en cinco capas al bajar                          | ¿Qué pueden aportar a mi empresa?          |
+| Método          | La cabeza de cromo, que gira, y la línea de pasos                     | ¿Entienden mis problemas?                  |
+| Formas de jugar | Una pantalla negra y un campo de triángulos con siete comportamientos | ¿Ven oportunidades que yo no estoy viendo? |
+| Por qué THRYXE  | El globo de mármol, que gira                                          | ¿Por qué debería trabajar con ellos?       |
+| Contacto        | Dos manos que se acercan al triángulo                                 | ¿Cómo empiezo?                             |
+| Pie             | El lema, impreso en puntos                                            |                                            |
 
 ## Qué se ha evitado
 

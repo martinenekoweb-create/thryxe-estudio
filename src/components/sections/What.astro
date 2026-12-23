@@ -22,7 +22,7 @@ const { what } = useCopy(Astro.currentLocale);
     </div>
     <div class="track">
       <span class="runner" aria-hidden="true"><Triangle /></span>
-      <ol>
+      <ol data-quiet>
         {
           what.chain.steps.map((step) => (
             <li>
@@ -43,7 +43,7 @@ const { what } = useCopy(Astro.currentLocale);
     <dl>
       {
         what.deals.items.map((item) => (
-          <div>
+          <div data-quiet>
             <dt>{item.name}</dt>
             <dd class="soft">{item.text}</dd>
           </div>
@@ -73,12 +73,12 @@ const { what } = useCopy(Astro.currentLocale);
     max-width: 13em;
   }
 
-  /* The title rises into the light of the hero just as the last blade leaves the screen, so
-     there is never an empty one. The padding of the section counts: it is above the title.
+  /* The title rises into the light of the hero while it burns the last of the fabric, so the
+     screen is never empty. The padding of the section counts: it is above the title.
      It is ~ and not + because Astro may leave a script between both sections. */
   @media (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) {
     :global(.js .hero:not(.is-static)) ~ .what {
-      --light: 45svh;
+      --light: 50svh;
       --rise: calc(var(--light) + var(--section));
       scroll-margin-top: var(--rise);
     }
@@ -93,14 +93,14 @@ const { what } = useCopy(Astro.currentLocale);
   /* On tall screens the light takes longer to reach the lower corners. */
   @media (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) and (max-aspect-ratio: 95 / 100) {
     :global(.js .hero:not(.is-static)) ~ .what {
-      --light: 36svh;
+      --light: 42svh;
     }
   }
 
   /* The hero is shorter here. */
   @media (prefers-reduced-motion: no-preference) and (min-height: 34.01rem) and (max-width: 40rem) {
     :global(.js .hero:not(.is-static)) ~ .what {
-      --light: 32svh;
+      --light: 40svh;
     }
   }
 

@@ -1,13 +1,13 @@
 /**
- * Regenerates the images derived from the emblem: icons, sharing image and the still
- * picture used without WebGL. Needs the dev server running: npm run dev
+ * Regenerates the icons, from the emblem, and the picture shown when somebody shares the link, from
+ * the opening of the site. Needs the dev server running: npm run dev
  *
  *   node scripts/brand-assets.ts
  */
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
-import { site } from '../src/config/site.ts';
-import { BLADES, EMBLEM_VIEWBOX, STUDIOS_PATHS, WORDMARK_PATHS, toPath } from '../src/lib/emblem.ts';
+import { BLADES, EMBLEM_VIEWBOX, toPath } from '../src/lib/emblem.ts';
+import { SLOGAN } from '../src/lib/slogan.ts';
 
 const BLUE = '#00c8f0';
 const blades = (fill: string): string =>
@@ -51,42 +51,32 @@ header.writeUInt32LE(small.length, 14);
 header.writeUInt32LE(22, 18);
 await writeFile('public/favicon.ico', Buffer.concat([header, small]));
 
-// The emblem at rest, straight from the page. Same numbers as layout() in aperture/index.ts.
-const page = await browser.newPage({
-  viewport: { width: 1440, height: 900 },
-  deviceScaleFactor: 2,
-  reducedMotion: 'reduce',
-});
-await page.goto('http://localhost:3250/');
-await page.waitForSelector('canvas[data-ready]');
-await page.addStyleTag({ content: '[data-hero-copy], header { visibility: hidden }' });
-await page.waitForTimeout(400);
-const radius = 1440 * 0.216;
-const half = radius * 1.12;
-const still = await page.screenshot({
-  type: 'jpeg',
-  quality: 94,
-  clip: { x: 1440 - 72 - radius - half, y: 900 * 0.465 - half, width: half * 2, height: half * 2 },
-});
-await writeFile('src/assets/brand/emblem.jpg', still);
-
-const share = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+// The opening without its texts, and the slogan that signs the page in their place, in two lines.
+const share = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
 await share.goto('http://localhost:3250/');
-await share.setContent(`
-  <body style="margin:0;width:1200px;height:630px;background:#000;color:#fff;position:relative;overflow:hidden">
-    <img src="data:image/jpeg;base64,${still.toString('base64')}" style="position:absolute;right:10px;top:5px;width:620px">
-    <svg viewBox="862 690 1362 275" style="position:absolute;left:72px;top:232px;width:480px" fill="#fff">
-      ${WORDMARK_PATHS.map((d) => `<path d="${d}"/>`).join('')}
-      <g fill="none" stroke="#fff" stroke-width="7.4">${STUDIOS_PATHS.map((d) => `<path d="${d}"/>`).join('')}</g>
-    </svg>
-    <style>
-      @font-face { font-family: Hubot; src: url(/src/assets/hubot-sans.woff2); font-weight: 200 900; font-stretch: 75% 125% }
-      p { position: absolute; left: 72px; top: 366px; margin: 0; font: 900 35px/1 Hubot; font-stretch: 75%; letter-spacing: 0.004em; text-transform: uppercase; white-space: nowrap }
-    </style>
-    <p>${site.tagline}</p>`);
-await share.evaluate(() => document.fonts.load('900 35px Hubot'));
-await share.waitForTimeout(300);
+await share.addStyleTag({
+  content: `
+    [data-hero-copy], .header { display: none !important }
+    [data-hero-stage] { --at: 0.325 !important }
+    [data-hero-stage] .slogan { --cap: 57px; position: absolute; inset: auto auto 46px 50%; color: #fff; translate: -50% }`,
+});
+const drawing = `data:image/webp;base64,${await readFile('tools/brand/slogan/share.webp', 'base64')}`;
+await share.locator('[data-slogan]').evaluate(
+  async (slogan: HTMLElement, { src, capital }) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    slogan.dataset.slogan = src;
+    slogan.style.setProperty('--across', String(image.naturalWidth / capital));
+    slogan.style.setProperty('--down', String(image.naturalHeight / capital));
+    document.querySelector('[data-hero-stage]')!.append(slogan);
+  },
+  { src: drawing, capital: SLOGAN.capital },
+);
+await share.locator('[data-slogan] canvas[data-ready]').waitFor();
+await share.waitForFunction(() => document.querySelector<HTMLImageElement>('[data-cloth]')?.complete);
+await share.waitForTimeout(500);
 await writeFile('public/og.jpg', await share.screenshot({ type: 'jpeg', quality: 88 }));
 
 await browser.close();
-console.log('Icons, sharing image and still emblem written.');
+console.log('Icons and sharing image written.');

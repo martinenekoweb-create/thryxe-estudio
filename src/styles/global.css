@@ -37,8 +37,6 @@
 :root {
   --black: #000;
   --paper: #efefef;
-  --mist: #c9c9c9;
-  --white: #fff;
   /* Only ever used to fill a triangle. */
   --triangle: #00c8f0;
 
@@ -79,10 +77,17 @@
   box-sizing: border-box;
 }
 
+/* Small grey dots for browsers that cannot draw the pattern. */
+html:not(.js),
+html[data-dots='plain'] {
+  background-image: radial-gradient(circle, #c2c2c2 1.2px, transparent 1.7px);
+  background-size: 9px 9px;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--black);
+  background-color: var(--paper);
   scroll-behavior: smooth;
 }
 
@@ -196,26 +201,30 @@ p {
   --line: rgb(0 0 0 / 0.18);
 }
 
-.on-mist {
-  --surface: var(--mist);
-  --ink: #000;
-  --ink-soft: #3c3f42;
-  --line: rgb(0 0 0 / 0.24);
-}
-
-.on-white {
-  --surface: var(--white);
-  --ink: #000;
-  --ink-soft: #505357;
-  --line: rgb(0 0 0 / 0.16);
-}
-
 .on-black,
-.on-paper,
-.on-mist,
-.on-white {
-  background: var(--surface);
+.on-paper {
   color: var(--ink);
+}
+
+/* The paper is the page itself, with its dots, so it shows through every section. */
+.on-black {
+  background: var(--surface);
+}
+
+/* Where a picture is cut, it breaks up into dots. See src/lib/dissolve.ts. */
+.dissolve {
+  --dot: clamp(6px, 0.35vw + 4px, 11px);
+  --cut: calc(var(--dot) * var(--dots-rows));
+  --start: var(--cut);
+  --end: var(--cut);
+  mask:
+    var(--dots-up) 0 0 / var(--dot) var(--start) repeat-x,
+    linear-gradient(#000 0 0) 0 calc(var(--start) - 0.5px) / 100% calc(100% - var(--start) - var(--end) + 1px) no-repeat,
+    var(--dots-down) 0 100% / var(--dot) var(--end) repeat-x;
+}
+
+.dissolve.at-end {
+  --start: 0px;
 }
 
 .wrap {

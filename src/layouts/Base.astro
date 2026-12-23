@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Halftone from '../components/Halftone.astro';
+import { DISSOLVE } from '../lib/dissolve.ts';
 import font from '../assets/hubot-sans.woff2?url';
 import { site } from '../config/site.ts';
 import { useCopy } from '../i18n/index.ts';
@@ -31,7 +33,7 @@ const organization = {
 ---
 
 <!doctype html>
-<html lang={copy.lang}>
+<html lang={copy.lang} style={DISSOLVE}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -65,6 +67,7 @@ const organization = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />
   </head>
   <body>
+    <Halftone />
     <slot />
   </body>
 </html>

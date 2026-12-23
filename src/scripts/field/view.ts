@@ -12,6 +12,8 @@ export interface Frame {
   y: number;
   /** Pixels that one unit measures. */
   unit: number;
+  /** Where the black begins, from the left. Before that there is paper. */
+  dark: number;
 }
 
 export interface View {

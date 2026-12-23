@@ -3,6 +3,7 @@ const COMMON = `#version 300 es
 precision highp float;
 const vec3 CYAN = vec3(0.0, 0.58, 0.87);
 uniform vec2 uResolution;
+uniform float uDark;
 uniform vec4 uBlue;
 
 float hash(vec2 p) {
@@ -22,6 +23,11 @@ float curtain() {
   vec2 p = gl_FragCoord.xy / uResolution;
   vec2 d = smoothstep(vec2(0.0), vec2(0.09, 0.07), min(p, 1.0 - p));
   return d.x * d.y;
+}
+
+// Light can only be added to the black: on the paper it would leave a ghost.
+float onBlack() {
+  return uDark > 0.0 ? smoothstep(uDark, uDark + 0.06, gl_FragCoord.x / uResolution.x) : 1.0;
 }
 `;
 
@@ -85,9 +91,9 @@ float room(vec3 r, float soft) {
     + band(across - uSweep + 0.5, 0.08 + soft) * 0.5
     + band(across - uSweep - 0.56, 0.1 + soft) * 0.42
     + 0.06;
-  float behind = smoothstep(-0.72, -0.98, r.z) * smoothstep(-0.35, 0.1, r.y) * 1.7;
+  float behind = (1.0 - smoothstep(-0.98, -0.72, r.z)) * smoothstep(-0.35, 0.1, r.y) * 1.7;
   float front = smoothstep(0.55, 1.0, r.z) * 0.2;
-  float floor_ = smoothstep(0.1, -0.7, r.y) * 0.05;
+  float floor_ = (1.0 - smoothstep(-0.7, 0.1, r.y)) * 0.05;
   float strips = (smoothstep(0.72, 0.95, -r.x) * 0.7 + smoothstep(0.8, 0.97, r.x) * 0.45) * smoothstep(-0.5, 0.1, r.y);
   return lamps * overhead + behind + front + floor_ + strips;
 }
@@ -108,7 +114,7 @@ void main() {
     vec3 body = mix(vec3(0.0, 0.2, 0.36), vec3(0.03, 0.74, 1.02), smoothstep(0.0, 0.95, rise));
     vec2 p = abs(vLocal);
     float inside = max(p.x * 0.8660254 + vLocal.y * 0.5, -vLocal.y);
-    body *= mix(1.0, 0.72, smoothstep(0.17, 0.2, inside) * smoothstep(0.42, 0.2, inside));
+    body *= mix(1.0, 0.72, smoothstep(0.17, 0.2, inside) * (1.0 - smoothstep(0.2, 0.42, inside)));
     body += CYAN * band(inside - 0.19, 0.02) * 0.7;
     float shine = room(r, 0.0);
     float fresnel = 0.06 + 0.94 * pow(1.0 - facing, 4.0);
@@ -126,8 +132,13 @@ void main() {
   }
 
   c *= vLook.x * curtain();
-  if (uMirror < 0.0) c *= uMirrorPower * exp(-max(vWorld.z, 0.0) * 4.2);
-  color = vec4(toScreen(c) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+  // The light above is linear and the screen is not: with the same curve, what fades also fades over the paper.
+  float presence = pow(min(vLook.x, 1.0) * curtain(), 1.0 / 2.2);
+  if (uMirror < 0.0) {
+    c *= uMirrorPower * exp(-max(vWorld.z, 0.0) * 4.2) * onBlack();
+    presence = 0.0;
+  }
+  color = vec4(toScreen(c) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, presence);
 }`;
 
 export const FLOOR_VERT = `#version 300 es
@@ -147,9 +158,9 @@ void main() {
   vec2 to = vFloor - uBlue.xy;
   float d2 = dot(to, to);
   float reach = uBlue.z * uBlue.z;
-  vec3 c = CYAN * uBlue.w * 0.003 /(0.012 + reach * 0.7 + d2) * smoothstep(1.1, 0.1, d2);
+  vec3 c = CYAN * uBlue.w * 0.003 /(0.012 + reach * 0.7 + d2) * (1.0 - smoothstep(0.1, 1.1, d2));
   c += vec3(0.0075) * exp(-dot(vFloor, vFloor) * 1.7);
-  c *= curtain();
+  c *= curtain() * onBlack();
   // Added in screen space over black, which is what the floor is made of.
   color = vec4(pow(c, vec3(1.0 / 1.7)) * 0.62 + (hash(gl_FragCoord.xy) - 0.5) / 255.0 * step(0.0004, c.g), 0.0);
 }`;

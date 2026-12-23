@@ -26,6 +26,7 @@ function update(): void {
     const clear = current.dataset.surface === 'clear';
     header.style.setProperty('--surface', clear ? 'transparent' : style.getPropertyValue('--surface'));
     header.style.setProperty('--ink', style.getPropertyValue('--ink'));
+    header.toggleAttribute('data-poster', clear && current.dataset.tone === 'dark');
   }
   const y = Math.max(0, scrollY);
   if (Math.abs(y - last) > 6) {
@@ -69,7 +70,7 @@ addEventListener('keydown', (event) => {
 matchMedia('(min-width: 56.01rem)').addEventListener('change', () => setMenu(false));
 addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue);
-// The hero changes from black to paper while it is still on screen.
+// The hero changes from fabric to paper while it is still on screen.
 new MutationObserver(queue).observe(document.body, { attributeFilter: ['data-tone'], subtree: true });
 update();
 

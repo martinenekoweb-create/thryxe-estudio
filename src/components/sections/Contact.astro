@@ -22,6 +22,7 @@ const { form } = contact;
       <p class="lead" data-fade>{contact.lead}</p>
 
       <form
+        data-quiet
         novalidate
         data-contact
         data-email={site.email}
@@ -82,7 +83,7 @@ const { form } = contact;
     </div>
   </div>
 
-  <div class="hands" role="img" aria-label={contact.handsAlt} data-hands>
+  <div class="hands dissolve" role="img" aria-label={contact.handsAlt} data-hands>
     <div class="pose">
       <Film wide={filmWide} narrow={filmNarrow}>
         <Image src={hands} alt="" widths={[420, 640, 940, 1240]} sizes={sizes(53, 34)} quality={84} />
@@ -215,6 +216,14 @@ const { form } = contact;
     resize: vertical;
   }
 
+  /* It grows with the text, so it needs no handle. And the first time that Chrome draws one, the
+     page stops for 90 ms. */
+  @supports (field-sizing: content) {
+    .field textarea {
+      resize: none;
+    }
+  }
+
   .field :is(input, textarea):hover {
     border-color: var(--ink);
   }
@@ -279,15 +288,16 @@ const { form } = contact;
     position: absolute;
     top: 0;
     bottom: 0;
-    right: max(4vw, (100vw - var(--page)) / 2 + 3rem);
-    width: var(--u);
+    /* The scene is --u wide, plus some room at the sides for the thumbs. */
+    right: calc(max(4vw, (100vw - var(--page)) / 2 + 3rem) - var(--u) * 0.15);
+    width: calc(var(--u) * 1.3);
     pointer-events: none;
   }
 
   .pose {
     --turn: 0deg;
     position: absolute;
-    inset: 0;
+    inset: 0 calc(var(--u) * 0.15);
   }
 
   /* Measured on the original photo, where --u is 481 px. The gap between the fingers is in the
@@ -336,6 +346,8 @@ const { form } = contact;
       width: 100%;
       height: calc(var(--u) * 1.15);
       margin-top: 2rem;
+      /* The arms end beyond the sides of the screen. */
+      mask: none;
     }
 
     .pose {

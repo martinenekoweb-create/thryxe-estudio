@@ -88,7 +88,9 @@ export function createPlayer(canvas: HTMLCanvasElement, url: string, onReady: ()
       if (!film && (film = readHeader(store.subarray(0, filled)))) {
         canvas.width = film.width;
         canvas.height = film.height;
-        context = canvas.getContext('2d', { alpha: false });
+        context = canvas.getContext('2d');
+        // Each frame takes the place of the one before, transparent parts included.
+        if (context) context.globalCompositeOperation = 'copy';
       }
       wake();
     }

@@ -2,6 +2,7 @@
 import { site } from '../config/site.ts';
 import { useCopy } from '../i18n/index.ts';
 import Logo from './Logo.astro';
+import Slogan from './Slogan.astro';
 import Triangle from './Triangle.astro';
 
 interface Props {
@@ -13,11 +14,13 @@ const { nav, footer } = useCopy(Astro.currentLocale);
 const links = [...nav.links, nav.contact];
 ---
 
-<footer class="footer on-black" data-surface>
+<footer class="footer on-paper" data-surface>
   <div class="wrap">
-    <Logo variant="full" />
-    <span class="sr-only">{site.name}</span>
-    <p class="tagline title" lang="en">{site.tagline}</p>
+    <div class="sign">
+      <Slogan />
+      <div class="name" data-quiet><Logo variant="full" /></div>
+      <span class="sr-only">{site.name}</span>
+    </div>
     <div class="row">
       <ul>
         {links.map((link) => (
@@ -51,16 +54,32 @@ const links = [...nav.links, nav.contact];
     padding-block: clamp(5rem, 9vw, 8rem) 2.5rem;
   }
 
-  .footer :global(.logo) {
-    width: min(100%, 46rem);
-    height: auto;
-    margin-left: -0.1rem;
+  .sign {
+    --cap: clamp(4.25rem, 7.9vw, 9.5rem);
+    display: grid;
+    grid-template-columns: auto 17rem;
+    gap: 3rem;
+    align-items: end;
+    justify-content: space-between;
   }
 
-  .tagline {
-    margin-top: clamp(1.5rem, 2.5vw, 2.25rem);
-    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.5rem);
-    letter-spacing: 0.004em;
+  .name :global(.logo) {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 56rem) {
+    .sign {
+      /* The longest line, as wide as the column. */
+      --cap: min((100vw - 2 * var(--edge)) / 7.7, 5.5rem);
+      grid-template-columns: auto;
+      gap: 2.75rem;
+      justify-content: start;
+    }
+
+    .name {
+      width: 12rem;
+    }
   }
 
   .row {
