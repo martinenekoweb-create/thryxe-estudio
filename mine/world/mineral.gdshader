@@ -1,8 +1,9 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode unshaded, depth_prepass_alpha;
 
 uniform vec3 hue;
 uniform bool metal;
+uniform bool diamond;
 
 void fragment() {
 	// Mirrored bands mimic light bouncing between internal facets, without a screen copy.
@@ -14,4 +15,5 @@ void fragment() {
 	float flash = smoothstep(0.81, 1.0, caustic) * light;
 	ALBEDO = hue * (0.35 + light * 0.84 + caustic * 0.27) +
 		mix(vec3(1.0), vec3(1.0, 0.78, 0.35), float(metal)) * (edge * 0.51 + flash * 0.85);
+	ALPHA = diamond ? 0.76 + 0.24 * min(1.0, caustic + edge) : 1.0;
 }

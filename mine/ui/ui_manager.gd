@@ -222,7 +222,8 @@ func _dialog(screen: Vector2) -> void:
 			"la próxima ronda repone el saldo demo."
 		]
 		for i in lines.size():
-			text(card, Rect2(22, 79+i*30, 316, 26), lines[i], 15, GOLD if i >= 8 else IVORY, 500, HORIZONTAL_ALIGNMENT_LEFT)
+			text(card, Rect2(22, 74+i*29, 316, 26), lines[i], 15, GOLD if i >= 8 else IVORY, 500, HORIZONTAL_ALIGNMENT_LEFT)
+		text(card, Rect2(22, 365, 316, 24), "Godot Engine · godotengine.org/license", 12, MUTED)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not dialog.is_empty():

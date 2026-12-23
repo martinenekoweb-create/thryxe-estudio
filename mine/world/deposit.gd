@@ -20,6 +20,7 @@ func setup(kind: Kind, index: int) -> void:
 	gem.shader = preload("res://world/mineral.gdshader")
 	gem.set_shader_parameter("hue", Vector3(color.r, color.g, color.b))
 	gem.set_shader_parameter("metal", kind == Kind.GOLD)
+	gem.set_shader_parameter("diamond", kind == Kind.DIAMOND)
 	var ore := StoneGeometry.new(996 + index)
 	match kind:
 		Kind.GOLD:

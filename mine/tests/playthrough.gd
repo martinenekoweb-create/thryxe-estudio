@@ -54,6 +54,10 @@ func run() -> void:
 		assert(cue in cues)
 	mine.start(100, 3)
 	assert(game.state == GameManager.State.MINING)
-	await process_frame
+	# Let the audio mixer retire outstanding playbacks before terminating the tree.
+	Engine.time_scale = 1
+	mine.get_node("Audio").toggle()
+	mine.queue_free()
+	await create_timer(0.25).timeout
 	print("Playthrough passed: 49 targets at four sizes, four minerals, cash-out, explosion and restart")
 	quit()
