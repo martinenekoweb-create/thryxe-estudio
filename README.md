@@ -11,6 +11,12 @@ npm run dev
 
 Se abre en http://localhost:3250.
 
+## THE DEEP MINE
+
+El juego es un proyecto independiente en `mine/project.godot` (Godot 4.6.3). No cambia las portadas de Astro. Con el editor y las plantillas de exportación instaladas, `npm run mine:export` genera `public/the-deep-mine/`; la siguiente compilación de Astro lo incluye en `/the-deep-mine/`. Para jugar, generar un HTML autónomo o repetir las pruebas, véase [el manual del juego](docs/the-deep-mine.md).
+
+## Órdenes de la web
+
 | Orden               | Para qué                                 |
 | ------------------- | ---------------------------------------- |
 | `npm run dev`       | Trabajar con recarga automática          |
