@@ -3,6 +3,17 @@ extends MeshInstance3D
 
 var index: int
 var rest_y: float
+var opened := false
+
+func surface_value(key: StringName, value: float) -> void:
+	(material_override as ShaderMaterial).set_shader_parameter(key, value)
+
+func reset() -> void:
+	opened = false
+	position.y = rest_y
+	surface_value(&"damage", 0.0)
+	surface_value(&"focus", 0.0)
+	show()
 
 func setup(id: int, stone: Material) -> void:
 	index = id
