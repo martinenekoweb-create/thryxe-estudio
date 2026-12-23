@@ -2,6 +2,7 @@ class_name BoardManager
 extends Node3D
 
 var blocks: Array[BlockController] = []
+var deposits := Node3D.new()
 
 func _stone() -> ShaderMaterial:
 	var stone := ShaderMaterial.new()
@@ -11,6 +12,7 @@ func _stone() -> ShaderMaterial:
 	return stone
 
 func _ready() -> void:
+	add_child(deposits)
 	var stone := _stone()
 	var palette := [Color("796955"), Color("967e62"), Color("686f7e"), Color("817768"), Color("515563")]
 	for i in 49:
@@ -72,6 +74,21 @@ func _ready() -> void:
 		Props.halo(self, p, hue, cave.rng.randf_range(0.26, 0.78))
 		Props.halo(self, p, Color("ffebcb"), 0.15)
 	Props.motes(self)
+
+func reveal(index: int, kind: Deposit.Kind) -> void:
+	var item := Deposit.new()
+	var block := blocks[index]
+	item.position = Vector3(block.position.x, -0.41, block.position.z)
+	item.setup(kind, index)
+	deposits.add_child(item)
+	var tween := item.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(item, "position:y", 0.047, 0.32)
+
+func reset() -> void:
+	for item in deposits.get_children():
+		item.queue_free()
+	for block in blocks:
+		block.reset()
 
 func block_at(camera: Camera3D, point: Vector2) -> int:
 	var hit = Plane(Vector3.UP).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
