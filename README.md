@@ -37,10 +37,9 @@ La dirección visual, la voz de los textos y sus reglas están en `docs/direccio
 
 ## Cómo está hecha
 
-- `src/scripts/aperture/`: emblema del inicio, en WebGL2. Sin WebGL o sin JavaScript se ve una imagen fija.
+- `src/scripts/silk/`: la tela de la portada, en WebGL2. Sin WebGL o sin JavaScript se ve la misma imagen, quieta.
 - `src/scripts/field/`: las siete formas de jugar. Cada una es una función en `modes.ts`.
 - `src/scripts/page.ts`: todo lo que responde al desplazamiento.
-- `tools/blender/chamber.py`: genera con Blender la sala de acero de la portada, en versión ancha y alta.
 - `tools/blender/teardown.py`: genera con Blender el juego que se abre por piezas, en versión ancha y alta.
 - `tools/sequences/pack.py`: convierte los fotogramas de Blender o los vídeos de `tools/sequences/clips/` en los archivos `.bin` que la web reproduce al bajar.
 - `tools/brand/stills.py`: prepara las imágenes fijas de la cabeza, el globo y las manos.

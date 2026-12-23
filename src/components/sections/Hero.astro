@@ -1,8 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import emblem from '../../assets/brand/emblem.jpg';
-import chamberWide from '../../assets/hero/chamber-wide.webp';
-import chamberTall from '../../assets/hero/chamber-tall.webp';
+import silk from '../../assets/hero/silk.png';
 import { useCopy } from '../../i18n/index.ts';
 import Button from '../Button.astro';
 import { sizes } from '../../lib/sizes.ts';
@@ -10,16 +8,10 @@ import { sizes } from '../../lib/sizes.ts';
 const { hero, contact, what } = useCopy(Astro.currentLocale);
 ---
 
-<section
-  class="hero"
-  data-hero
-  data-surface="clear"
-  data-tone="dark"
-  style={`--chamber-wide: url(${chamberWide.src}); --chamber-tall: url(${chamberTall.src})`}
->
+<section class="hero" data-hero data-surface="clear" data-tone="light">
   <div class="stage">
-    <canvas class="emblem" aria-hidden="true" data-chamber-wide={chamberWide.src} data-chamber-tall={chamberTall.src}></canvas>
-    <Image class="still" src={emblem} alt="" widths={[480, 800, 1394]} sizes={sizes(84, 49)} loading="lazy" />
+    <Image class="still" src={silk} alt="" widths={[704, 1056, 1408]} sizes={sizes(100, 100)} />
+    <canvas class="silk" aria-hidden="true" data-silk={silk.src}></canvas>
     <div class="wrap copy" data-hero-copy>
       <h1 data-text={hero.title.join('\n')}>
         <span class="cut">
@@ -37,18 +29,13 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
 
 <style>
   .hero {
-    --surface: var(--black);
-    --ink: #fff;
-    --ink-soft: #b4b8bd;
+    --surface: #f4f4f4;
+    --ink: #111;
+    --ink-soft: #3c4044;
     position: relative;
     height: 215svh;
-    background: var(--black);
+    background: #d5d5d5;
     color: var(--ink);
-  }
-
-  .hero[data-tone='light'] {
-    --surface: var(--paper);
-    --ink: #000;
   }
 
   .stage {
@@ -57,96 +44,69 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     height: 100svh;
     min-height: 34rem;
     overflow: hidden;
-    background: #000 var(--chamber-wide) center / cover no-repeat;
+    background: #cfcfcf;
   }
 
-  @media (max-aspect-ratio: 95 / 100) {
-    .stage {
-      background-image: var(--chamber-tall);
-    }
-
-    /* The title sits across the plates on a tall screen, so the lower half falls back to black. */
-    .stage::after {
-      content: '';
-      position: absolute;
-      inset: auto 0 0;
-      height: 62%;
-      background: linear-gradient(transparent, #000 46%);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .copy {
-      z-index: 2;
-    }
-  }
-
-  .emblem {
+  .still,
+  .silk {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    /* Until the hall is on the canvas, the picture behind it stays visible. */
-    opacity: 0;
   }
 
-  .emblem[data-ready] {
-    opacity: 1;
-  }
-
-  /* The same emblem as a picture, only for browsers without WebGL or JavaScript. */
   .still {
-    display: none;
-    position: absolute;
-    top: 46.5%;
-    right: calc((100% - min(100%, var(--page))) / 2 + var(--edge) - 1.5rem);
-    width: min(87svh, 48.4vw, 53rem);
-    height: auto;
-    translate: 0 -50%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 38%;
   }
 
-  .hero:global(.is-static) .still,
-  :global(html:not(.js)) .still {
-    display: block;
-  }
-
-  .hero:global(.is-static) .emblem {
-    display: none;
-  }
-
-  @media (max-aspect-ratio: 95 / 100) {
+  @media (max-aspect-ratio: 704 / 1024) {
     .still {
-      top: var(--header);
-      right: 50%;
-      width: min(88vw, 100svh - 30rem);
-      translate: 50% 0;
+      object-fit: contain;
+      object-position: center top;
+      padding-top: 3.4rem;
+      background: #d2d2d2;
     }
   }
 
+  .silk {
+    /* Until the cloth is drawn, the picture behind it stays visible. */
+    opacity: 0;
+  }
+
+  .silk[data-ready] {
+    opacity: 1;
+  }
+
+  .hero:global(.is-static) .silk {
+    display: none;
+  }
+
   .copy {
-    --surface: var(--black);
-    --ink: #fff;
+    --surface: #f3f3f3;
+    --ink: #111;
     position: absolute;
     inset: auto 0 0;
-    padding-bottom: clamp(2rem, 6.5vh, 4.5rem);
-    color: #fff;
-    /* The script moves and fades it while the iris opens. */
+    z-index: 2;
+    padding-top: 3.2rem;
+    padding-bottom: clamp(1.4rem, 4.2vh, 2.8rem);
+    color: var(--ink);
+    background: linear-gradient(transparent, rgb(232 232 232 / 0.55) 46%, rgb(228 228 228 / 0.9));
     will-change: opacity, translate;
   }
 
-  /* The title has a gap too. The line that cuts it follows the blades of the emblem: to its
-     left are the real words; to its right, a copy moved along the cut, blurred next to the
-     edge as if seen through glass. The copies are not in the document. */
   h1 {
     --angle: 136deg;
     --at: 57%;
-    /* Glyphs stick out of their box and a mask would trim them. */
     --room: 0.16em;
     position: relative;
-    /* Keeps the negative margin of .cut inside, so both halves start from the same point. */
     display: flow-root;
     width: max-content;
-    font-size: min(9.5vw, 15.4svh);
+    max-width: 100%;
+    font-size: min(4.8vw, 5.6svh);
     line-height: 0.97;
   }
 
@@ -155,8 +115,6 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     display: block;
   }
 
-  /* Without masks both halves would show whole, one over the other: older browsers get the
-     title uncut. */
   @supports (mask-image: none) {
     .cut,
     h1::before,
@@ -167,7 +125,6 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     .cut {
       margin: calc(var(--room) * -1);
       mask-image: linear-gradient(var(--angle), #000 var(--at), transparent calc(var(--at) + 1px));
-      transform: translate(calc(var(--away, 0) * -0.24em), calc(var(--away, 0) * 0.25em));
     }
 
     h1::before,
@@ -179,32 +136,18 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
       white-space: pre;
       pointer-events: none;
       translate: 0.075em -0.078em;
-      /* The two halves drift apart as the iris opens. */
-      transform: translate(calc(var(--away, 0) * 0.24em), calc(var(--away, 0) * -0.25em));
     }
 
     h1::before {
       color: transparent;
       text-shadow:
-        0 -0.162em 0.006em rgb(255 255 255 / 0.02),
-        0 -0.144em 0.006em rgb(255 255 255 / 0.03),
-        0 -0.126em 0.006em rgb(255 255 255 / 0.05),
-        0 -0.108em 0.006em rgb(255 255 255 / 0.08),
-        0 -0.090em 0.006em rgb(255 255 255 / 0.12),
-        0 -0.072em 0.006em rgb(255 255 255 / 0.15),
-        0 -0.054em 0.006em rgb(255 255 255 / 0.19),
-        0 -0.036em 0.006em rgb(255 255 255 / 0.23),
-        0 -0.018em 0.006em rgb(255 255 255 / 0.25),
-        0 0 0.006em rgb(255 255 255 / 0.26),
-        0 0.018em 0.006em rgb(255 255 255 / 0.25),
-        0 0.036em 0.006em rgb(255 255 255 / 0.23),
-        0 0.054em 0.006em rgb(255 255 255 / 0.19),
-        0 0.072em 0.006em rgb(255 255 255 / 0.15),
-        0 0.090em 0.006em rgb(255 255 255 / 0.12),
-        0 0.108em 0.006em rgb(255 255 255 / 0.08),
-        0 0.126em 0.006em rgb(255 255 255 / 0.05),
-        0 0.144em 0.006em rgb(255 255 255 / 0.03),
-        0 0.162em 0.006em rgb(255 255 255 / 0.02);
+        0 -0.12em 0.01em rgb(17 17 17 / 0.04),
+        0 -0.08em 0.01em rgb(17 17 17 / 0.1),
+        0 -0.04em 0.01em rgb(17 17 17 / 0.16),
+        0 0 0.01em rgb(17 17 17 / 0.2),
+        0 0.04em 0.01em rgb(17 17 17 / 0.16),
+        0 0.08em 0.01em rgb(17 17 17 / 0.1),
+        0 0.12em 0.01em rgb(17 17 17 / 0.04);
       mask-image: linear-gradient(
         var(--angle),
         transparent calc(var(--at) + 0.02em),
@@ -224,8 +167,8 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
   }
 
   p {
-    max-width: 29em;
-    margin-top: 1.75rem;
+    max-width: 34em;
+    margin-top: 1.15rem;
     font-size: var(--text-lg);
     line-height: 1.42;
     color: var(--ink-soft);
@@ -236,7 +179,7 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.75rem;
-    margin-top: 2.25rem;
+    margin-top: 1.35rem;
   }
 
   .more {
@@ -244,7 +187,7 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     font-weight: 500;
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
-    text-decoration-color: rgb(255 255 255 / 0.45);
+    text-decoration-color: rgb(17 17 17 / 0.4);
     text-underline-offset: 0.4em;
     transition: text-decoration-color var(--fast);
   }
@@ -293,7 +236,6 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     height: auto;
   }
 
-  /* Too short to hold the copy while the iris opens: it scrolls like any other section. */
   @media (max-height: 34rem) {
     .hero {
       height: auto;
@@ -312,31 +254,23 @@ const { hero, contact, what } = useCopy(Astro.currentLocale);
     }
   }
 
-  /* On tall screens the title shares the height with the emblem above it. */
   @media (max-aspect-ratio: 95 / 100) {
     h1 {
-      font-size: min(15vw, 11svh);
+      font-size: min(9.5vw, 5.4svh);
     }
   }
 
   @media (max-width: 40rem) {
     h1 {
-      font-size: min(17.5vw, 7.8svh);
-    }
-
-    /* Hardly visible at this size, and a repaint on every frame for a slow phone. */
-    .cut,
-    h1::before,
-    h1::after {
-      transform: none;
+      font-size: min(10vw, 4.6svh);
     }
 
     p {
-      margin-top: clamp(1rem, 3.2svh, 1.75rem);
+      margin-top: clamp(0.8rem, 2.4svh, 1.15rem);
     }
 
     .actions {
-      margin-top: clamp(1rem, 3.2svh, 1.75rem);
+      margin-top: clamp(0.8rem, 2.4svh, 1.35rem);
     }
   }
 </style>
