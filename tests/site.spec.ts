@@ -82,7 +82,7 @@ for (const [path, plans] of Object.entries(PLANS)) {
   });
 }
 
-test('the emblem draws and the opening ends in the colour of the next section', async ({ page }) => {
+test('the cloth draws and the scroll ends in the colour of the next section', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('canvas[data-ready]')).toHaveCount(1);
   const colours = await page.evaluate(async () => {
@@ -191,7 +191,7 @@ test('the message can be copied', async ({ page, context }) => {
 });
 
 test('the page still reads without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://localhost:3251' });
+    const context = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://localhost:3251' });
   const page = await context.newPage();
   await page.goto('/');
   for (const text of ['Tú pones el casino.', 'Tus datos dicen', 'Solo lo que puedes evaluar'])
@@ -286,7 +286,7 @@ test('the emblem and the games keep playing when the browser reports several scr
       }
     };
   });
-  // Reloading halfway down: the browser returns to the same place and the emblem starts out of sight.
+  // Reloading halfway down: the browser returns to the same place and the cloth starts out of sight.
   await page.goto('/');
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await page.reload();
@@ -304,5 +304,5 @@ test('the emblem and the games keep playing when the browser reports several scr
   await page.locator('.screen').evaluate((screen) => screen.scrollIntoView({ block: 'center', behavior: 'instant' }));
   expect.soft(await moves('.screen canvas'), 'games').toBe(true);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  expect.soft(await moves('.hero canvas'), 'emblem').toBe(true);
+  expect.soft(await moves('.hero canvas'), 'cloth').toBe(true);
 });

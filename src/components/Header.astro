@@ -96,6 +96,11 @@ const links = [...nav.links, nav.contact];
     translate: 0 -100%;
   }
 
+  /* The cloth is light, so the mark cannot wait for the script to turn dark. */
+  :global(html:has([data-hero])) .header {
+    --ink: #111;
+  }
+
   .bar {
     position: relative;
     display: flex;

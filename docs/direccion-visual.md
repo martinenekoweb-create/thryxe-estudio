@@ -2,7 +2,7 @@
 
 ## Idea
 
-El emblema de THRYXE es un diafragma: seis palas y una de ellas, azul. La web lo trata como un mecanismo y no como un dibujo. Al entrar está cerrado, en negro. Al bajar se abre y deja ver lo que hay dentro: un juego. La pieza azul es la que completa la figura, y de ahí sale el mensaje de la web: el juego que le falta al catálogo del cliente.
+El emblema de THRYXE es un diafragma: seis palas y una de ellas, azul. La pieza azul es la que completa la figura, y de ahí sale el mensaje de la web: el juego que le falta al catálogo del cliente. La portada abre con la tela de THRYXE STUDIOS, en relieve, y al bajar esa tela se funde con el papel de la sección siguiente.
 
 ## Reglas
 
@@ -15,7 +15,7 @@ El emblema de THRYXE es un diafragma: seis palas y una de ellas, azul. La web lo
 
 | Nombre    | Valor     | Uso                                                          |
 | --------- | --------- | ------------------------------------------------------------ |
-| Negro     | `#000000` | Portada, Formas de jugar y pie                               |
+| Negro     | `#000000` | Formas de jugar y pie                                        |
 | Papel     | `#EFEFEF` | Qué recibes y Contacto; es el gris de la imagen de las manos |
 | Niebla    | `#C9C9C9` | Método; es el fondo de la imagen de la cabeza                |
 | Blanco    | `#FFFFFF` | Por qué THRYXE; es el fondo de la imagen del globo           |
@@ -54,7 +54,7 @@ La web habla al cliente: casinos, plataformas y agregadores.
 
 | Sección         | Mundo  | Pieza                                             | Pregunta del cliente que responde          |
 | --------------- | ------ | ------------------------------------------------- | ------------------------------------------ |
-| Inicio          | Negro  | Emblema de acero en tiempo real; se abre al bajar | ¿Pueden ayudarme a mejorar mi negocio?     |
+| Inicio          | Claro  | Tela con THRYXE STUDIOS, en relieve; al bajar se funde con el papel | ¿Pueden ayudarme a mejorar mi negocio?     |
 | Qué recibes     | Papel  | Un juego despiezado en cinco capas                | ¿Qué pueden aportar a mi empresa?          |
 | Método          | Niebla | Cabeza de cromo y línea de pasos                  | ¿Entienden mis problemas?                  |
 | Formas de jugar | Negro  | Un campo de triángulos con siete comportamientos  | ¿Ven oportunidades que yo no estoy viendo? |
