@@ -10,6 +10,8 @@
     "dev": "astro dev --port 3250",
     "build": "astro build",
     "preview": "astro preview --port 3251",
+    "mine:export": "node -e \"require('fs').mkdirSync('public/the-deep-mine',{recursive:true})\" && godot --headless --path mine --import && godot --headless --path mine --export-release Web",
+    "mine:test": "godot --headless --path mine --import && godot --headless --path mine --script tests/simulation.gd && godot --headless --path mine --script tests/playthrough.gd",
     "typecheck": "astro check",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run build && npm run test:e2e",
