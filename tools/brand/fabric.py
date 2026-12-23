@@ -41,8 +41,11 @@ VEIL_SCALE = 2
 
 
 def read(name: str) -> np.ndarray:
-    data = np.fromfile(SOURCES / f"{name}.jpg", dtype=np.uint8)
-    return cv2.imdecode(data, cv2.IMREAD_GRAYSCALE).astype(np.float32)
+    path = SOURCES / f"{name}.jpg"
+    picture = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
+    if picture is None:
+        raise ValueError(f"{path} is not a picture")
+    return picture.astype(np.float32)
 
 
 def write(name: str, picture: np.ndarray, quality: int) -> None:
@@ -144,7 +147,7 @@ def main() -> None:
         scale = canvas.shape[1] / units
         size = (pixels, round(pixels * h / w))
         # Exact to a fraction of a pixel: the letters have to fall on their own veils.
-        grid = np.float32([[w / size[0] * scale, 0, x * scale], [0, h / size[1] * scale, y * scale]])
+        grid = np.array([[w / size[0] * scale, 0, x * scale], [0, h / size[1] * scale, y * scale]], np.float32)
         if grid[0, 0] > 1:
             canvas = blur(canvas, 0.45 * float(grid[0, 0]))
         flags = cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP

@@ -72,9 +72,7 @@ def read(path: Path, scene: Scene) -> np.ndarray:
     return np.asarray(image.crop(scene.crop) if scene.crop else image)
 
 
-def encode(
-    scene: Scene, masks: Path | None, edge: np.ndarray | None, path: Path
-) -> tuple[tuple[int, int], bytes]:
+def encode(scene: Scene, masks: Path | None, edge: np.ndarray | None, path: Path) -> tuple[tuple[int, int], bytes]:
     image = read(path, scene)
     if scene.way == "flat":
         cut = cutout.flat(image)

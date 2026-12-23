@@ -39,6 +39,7 @@ def limb(images: Iterable[Pixels]) -> Pixels:
     The edge stays in its place while the globe turns, so all the pictures count for one line.
     """
     points = []
+    height, scale = 0, 1.0
     for image in images:
         height, width = image.shape[:2]
         scale = width / CLIP

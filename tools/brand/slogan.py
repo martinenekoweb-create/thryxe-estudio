@@ -55,9 +55,7 @@ def arc(cx: float, cy: float, rx: float, ry: float, start: float, end: float, po
     points = []
     for angle in np.radians(np.linspace(start, end, 60)):
         c, s = float(np.cos(angle)), float(np.sin(angle))
-        points.append(
-            (cx + rx * np.sign(c) * abs(c) ** (2 / power), cy + ry * np.sign(s) * abs(s) ** (2 / power))
-        )
+        points.append((cx + rx * np.sign(c) * abs(c) ** (2 / power), cy + ry * np.sign(s) * abs(s) ** (2 / power)))
     return points
 
 
@@ -69,9 +67,7 @@ def curve(points: list[Point]) -> list[Point]:
         for t in np.linspace(0, 1, 16, endpoint=False):
             a, b, c, d = p[i - 1 : i + 3]
             out.append(
-                tuple(
-                    0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t**2 + (3 * b - a - 3 * c + d) * t**3)
-                )
+                tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t**2 + (3 * b - a - 3 * c + d) * t**3))
             )
     return [*out, points[-1]]
 

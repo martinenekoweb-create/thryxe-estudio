@@ -28,8 +28,10 @@ WINDOW = 256
 
 
 def read(path: Path) -> np.ndarray:
-    data = np.fromfile(path, dtype=np.uint8)
-    return cv2.imdecode(data, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+    picture = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
+    if picture is None:
+        raise ValueError(f"{path} is not a picture")
+    return picture.astype(np.float32) / 255
 
 
 def peak(spectrum: np.ndarray, near: tuple[float, float]) -> tuple[float, float]:

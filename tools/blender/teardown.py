@@ -675,10 +675,7 @@ def main():
     apply(1.0)
     feet = {}
     for name, root in roots.items():
-        spots = [
-            world_to_camera_view(scene, cam, root.matrix_world @ Vector((x, -L / 2, 0)))
-            for x in (-W / 2, W / 2)
-        ]
+        spots = [world_to_camera_view(scene, cam, root.matrix_world @ Vector((x, -L / 2, 0))) for x in (-W / 2, W / 2)]
         feet[name] = [[round(s.x, 4), round(1 - s.y, 4)] for s in spots]
     (OUT / "feet.json").write_text(json.dumps(feet))
 
