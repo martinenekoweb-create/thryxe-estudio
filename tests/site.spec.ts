@@ -139,25 +139,150 @@ test('the hero title is read once and fits the screen before its font arrives', 
   expect(end).toBeLessThan(1);
 });
 
-test('choosing a line plays it, and it can be paused', async ({ page }) => {
+/** Where the film of the stand is, and whether it moves. */
+const film = (page: Page) =>
+  page.locator('[data-stage] > video').evaluate((video: HTMLVideoElement) => ({
+    at: video.currentTime,
+    paused: video.paused,
+    src: video.currentSrc,
+    muted: video.muted,
+  }));
+
+/** The screen and its buttons, as whoever is watching has them. */
+const watch = (page: Page) =>
+  page.evaluate(() =>
+    scrollBy({ top: document.querySelector('[data-stage]')!.getBoundingClientRect().top - 100, behavior: 'instant' }),
+  );
+
+test('choosing a game plays its film on the screen, and it can be stopped', async ({ page }) => {
   await page.goto('/');
-  const lines = page.locator('[data-line]');
-  await lines.nth(5).scrollIntoViewIfNeeded();
-  await lines.nth(5).click();
-  await expect(lines.nth(5)).toHaveAttribute('aria-pressed', 'true');
-  await expect(lines.nth(0)).toHaveAttribute('aria-pressed', 'false');
-  const pause = page.locator('[data-pause]');
-  await pause.click();
-  await expect(pause).toHaveText('Reanudar');
-  // The pattern behind settles a moment after the last click.
-  await page.waitForTimeout(3000);
-  const picture = () => page.locator('[data-stage]').screenshot();
-  const before = await picture();
-  await page.waitForTimeout(250);
-  expect(before.equals(await picture()), 'paused').toBe(true);
-  await pause.click();
+  const games = page.locator('[data-game]');
+  await expect(games).toHaveCount(3);
+  await watch(page);
+  await games.nth(2).click();
+  await expect(games.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await expect(games.nth(0)).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(async () => (await film(page)).at, { timeout: 10_000 }).toBeGreaterThan(0.6);
+  expect((await film(page)).src).toContain('jump-ship-es');
+  expect((await film(page)).muted, 'nothing sounds until somebody asks for it').toBe(true);
+  // What is said of it, and what it says.
+  await expect(page.locator('.one.is-on h3')).toHaveText('JUMP SHIP');
+  await expect(page.locator('.one.is-on')).toContainText('×500');
+  await expect(page.locator('[data-caption]')).toHaveText('Apuestas por uno de los cinco.');
+  const run = page.locator('[data-run]');
+  await run.click();
+  await expect(run).toHaveText('Seguir');
+  const { at } = await film(page);
   await page.waitForTimeout(400);
-  expect(before.equals(await picture()), 'playing').toBe(false);
+  expect((await film(page)).at, 'stopped').toBe(at);
+  await run.click();
+  await expect.poll(async () => (await film(page)).at).toBeGreaterThan(at);
+  await page.locator('[data-sound]').click();
+  await expect(page.locator('[data-sound]')).toHaveText('Quitar el sonido');
+  expect((await film(page)).muted).toBe(false);
+});
+
+test('the film waits out of sight, and on its own for whoever asks for less movement', async ({ page }) => {
+  await page.goto('/');
+  await watch(page);
+  await expect.poll(async () => (await film(page)).paused, { timeout: 10_000 }).toBe(false);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(async () => (await film(page)).paused).toBe(true);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await watch(page);
+  await page.waitForTimeout(1200);
+  expect(await film(page)).toMatchObject({ paused: true, at: 0 });
+  await expect(page.locator('[data-stage]')).toHaveAttribute('data-state', 'still');
+  await page.locator('[data-run]').click();
+  await expect.poll(async () => (await film(page)).at, { timeout: 10_000 }).toBeGreaterThan(0.2);
+});
+
+test('being interrupted is not being stopped: the film goes on when the screen comes back', async ({ page }) => {
+  // The first answer comes late, as on a slow line: by then nobody is looking any more.
+  await page.addInitScript(() => {
+    const { play } = HTMLMediaElement.prototype;
+    let asked = 0;
+    HTMLMediaElement.prototype.play = function () {
+      return asked++ ? play.call(this) : Promise.reject(new DOMException('interrupted by a call to pause()', 'AbortError'));
+    };
+  });
+  await page.goto('/');
+  await watch(page);
+  await page.waitForTimeout(500);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  await watch(page);
+  await expect.poll(async () => (await film(page)).at, { timeout: 10_000 }).toBeGreaterThan(0.2);
+});
+
+test('whoever saves data downloads no film without asking for it', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'connection', { value: Object.assign(new EventTarget(), { saveData: true }) }),
+  );
+  const films: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('.mp4')) films.push(request.url());
+  });
+  await page.goto('/');
+  await watch(page);
+  await page.locator('[data-game]').nth(1).click();
+  await page.waitForTimeout(800);
+  expect(films).toEqual([]);
+  await expect(page.locator('[data-stage]')).toHaveAttribute('data-state', 'still');
+  await page.locator('[data-run]').click();
+  await expect.poll(async () => (await film(page)).at, { timeout: 10_000 }).toBeGreaterThan(0.2);
+});
+
+test('where the browser does not let it start, the triangle asks for it', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Not `navigator.userActivation`: every question of the test counts there as somebody touching the page.
+    let touched = false;
+    addEventListener('click', () => (touched = true), true);
+    const { play } = HTMLMediaElement.prototype;
+    HTMLMediaElement.prototype.play = function () {
+      return touched ? play.call(this) : Promise.reject(new DOMException('no', 'NotAllowedError'));
+    };
+  });
+  await page.goto('/');
+  await watch(page);
+  await expect(page.locator('[data-stage]')).toHaveAttribute('data-state', 'still');
+  await page.locator('[data-stage]').click();
+  await expect(page.locator('[data-stage]')).toHaveAttribute('data-state', 'live');
+  await expect.poll(async () => (await film(page)).at, { timeout: 10_000 }).toBeGreaterThan(0.2);
+});
+
+test('seeing it large also starts it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await watch(page);
+  await expect(page.locator('[data-stage]')).toHaveAttribute('data-state', 'still');
+  await page.locator('[data-large]').click();
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.tagName)).toBe('VIDEO');
+  await expect.poll(async () => (await film(page)).at, { timeout: 10_000 }).toBeGreaterThan(0.2);
+});
+
+test('each thing is in its place on the wall, on any window', async ({ page, isMobile }) => {
+  for (const width of isMobile ? [320, 390, 430, 640] : [641, 820, 1024, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const [screen, ...logos] = await page.evaluate(() =>
+      ['[data-stage]', '[data-game]'].flatMap((what) =>
+        [...document.querySelectorAll(what)].map((one) => {
+          const { left, right, top, bottom } = one.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }),
+      ),
+    );
+    for (const logo of logos) {
+      const apart = logo.right <= screen!.left || logo.top >= screen!.bottom;
+      expect(apart, `${width}: a logo is over the screen`).toBe(true);
+      expect(logo.left >= 0 && logo.right <= width, `${width}: a logo goes out`).toBe(true);
+      expect(Math.min(logo.right - logo.left, logo.bottom - logo.top), `${width}: a logo is hard to press`).toBeGreaterThan(44);
+    }
+    expect((screen!.right - screen!.left) / (screen!.bottom - screen!.top)).toBeCloseTo(16 / 9, 1);
+  }
 });
 
 test('the form asks for what is missing and never claims it sent something', async ({ page }) => {
@@ -171,19 +296,18 @@ test('the form asks for what is missing and never claims it sent something', asy
   await expect(page.locator('#name-error')).toBeEmpty();
 });
 
-test('the message starts with the category the client picked and never replaces their words', async ({ page }) => {
+test('the message starts with the game the client picked and never replaces their words', async ({ page }) => {
   await page.goto('/');
   const message = page.locator('#message');
-  const tell = page.locator('[data-tell]');
-  await page.locator('[data-line]').nth(0).click();
-  await tell.click();
-  await expect(message).toHaveValue('Me interesa la categoría «Predicción» para mi catálogo.');
-  await page.locator('[data-line]').nth(5).click();
-  await tell.click();
-  await expect(message).toHaveValue('Me interesa la categoría «Competitivos» para mi catálogo.');
+  const demo = page.locator('[data-demo]');
+  await demo.click();
+  await expect(message).toHaveValue('Quiero probar la demo de PICK OR PERISH.');
+  await page.locator('[data-game]').nth(1).click();
+  await demo.click();
+  await expect(message).toHaveValue('Quiero probar la demo de POP OR DROP.');
   await message.fill('Lo mío');
-  await page.locator('[data-line]').nth(2).click();
-  await tell.click();
+  await page.locator('[data-game]').nth(2).click();
+  await demo.click();
   await expect(message).toHaveValue('Lo mío');
 });
 
@@ -206,7 +330,7 @@ test('the page still reads without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://localhost:3251' });
   const page = await context.newPage();
   await page.goto('/');
-  for (const text of ['Tú pones el casino.', 'Tus datos dicen', 'Solo lo que puedes evaluar'])
+  for (const text of ['Tú pones el casino.', 'Tus datos dicen', 'Elige un juego.'])
     await expect(page.getByRole('heading', { name: text })).toBeVisible();
   await expect(page.locator('[data-cloth]')).toBeVisible();
   await context.close();
@@ -269,7 +393,7 @@ test('the menu opens, closes with Escape and gives the focus back', async ({ pag
 
 test('every menu link lands on the title of its section', async ({ page, isMobile }) => {
   await page.goto('/');
-  const ids = ['que-recibes', 'metodo', 'formas-de-jugar', 'por-que-thryxe', 'contacto'];
+  const ids = ['que-recibes', 'metodo', 'juegos', 'por-que-thryxe', 'contacto'];
   // In both directions, so no section depends on having passed through the previous one.
   for (const id of [...ids, ...ids.toReversed()]) {
     await page.evaluate(() => (document.documentElement.style.scrollBehavior = 'auto'));
@@ -348,7 +472,7 @@ test('the fabric and the games keep playing when the browser reports several scr
     return !before.equals(await canvas.screenshot());
   };
   await page.locator('.screen').evaluate((screen) => screen.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  expect.soft(await moves('.screen canvas'), 'games').toBe(true);
+  expect.soft(await moves('.screen video'), 'games').toBe(true);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   expect.soft(await moves('.hero canvas'), 'fabric').toBe(true);
 });
@@ -542,7 +666,7 @@ test.describe('the pattern behind the page', () => {
       '.deals',
       '.approach h2',
       '.approach ol',
-      '.catalogue',
+      '.showcase .below',
       '.why .text',
       '.contact form',
       'footer',

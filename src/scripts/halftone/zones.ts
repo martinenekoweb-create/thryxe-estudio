@@ -83,8 +83,8 @@ export function createZones(onChange: () => void): Zones {
     for (const element of root.querySelectorAll('[data-ink]')) add(element, true);
   }
 
-  /** On phones it stays in sight and the list goes by behind it. */
-  const screen = document.querySelector('[data-dark]');
+  /** On phones they stay in sight and the list goes by behind them. */
+  const screens = [...document.querySelectorAll('[data-dark]')];
 
   let columns = 1;
   let rows = 1;
@@ -142,12 +142,12 @@ export function createZones(onChange: () => void): Zones {
       // Everything in cells from here on.
       const grow = 2.1;
       const melt = width < 900 ? 6 : 8;
-      const front = screen?.getBoundingClientRect();
+      const fronts = screens.map((screen) => screen.getBoundingClientRect());
       for (const zone of zones) {
         const box = zone.element.getBoundingClientRect();
         if (box.height < 2 || box.bottom < -margin[1] || box.top > height + margin[1]) continue;
         let strength = zone.host ? Number(getComputedStyle(zone.host).opacity) : 1;
-        if (front && !zone.ink) strength *= 1 - covered(box, front);
+        if (!zone.ink) for (const front of fronts) strength *= 1 - covered(box, front);
         if (strength < 0.01) continue;
         const extra = zone.ink ? melt : grow;
         const x0 = (box.left + zone.left) / stepX + BEYOND - (zone.ink ? 0 : extra);

@@ -4,7 +4,7 @@ const form = document.querySelector<HTMLFormElement>('[data-contact]');
 if (form) {
   const status = form.querySelector<HTMLElement>('[data-status]')!;
   const required = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
-  const { email = '', subject = '', opened = '', missing = '', copied = '', gap = '', gapIn = '' } = form.dataset;
+  const { email = '', subject = '', opened = '', missing = '', copied = '', gap = '', demoOf = '' } = form.dataset;
 
   const validate = (field: HTMLInputElement | HTMLTextAreaElement): boolean => {
     const valid = field.value.trim() !== '';
@@ -57,18 +57,18 @@ if (form) {
     }
   });
 
-  // "Tell us what's missing" arrives with the message started, and with the category if the client picked one.
-  let category = '';
+  // Whoever comes from the games finds the message started, with the one they picked.
   let suggested = '';
-  for (const line of document.querySelectorAll('[data-line]')) {
-    line.addEventListener('click', () => (category = line.querySelector('.name')!.textContent!));
-  }
-  document.querySelector('[data-tell]')?.addEventListener('click', () => {
+  const suggest = (words: string): void => {
     const message = form.querySelector<HTMLTextAreaElement>('#message')!;
     // Never over something the client has written.
     if (message.value.trim() !== '' && message.value !== suggested) return;
-    suggested = category ? gapIn.replace('{category}', category) : gap;
-    message.value = suggested;
+    suggested = words;
+    message.value = words;
+  };
+  document.querySelector('[data-tell]')?.addEventListener('click', () => suggest(gap));
+  document.querySelector('[data-demo]')?.addEventListener('click', () => {
+    suggest(demoOf.replace('{game}', document.querySelector<HTMLImageElement>('[data-game][aria-pressed=true] img')!.alt));
   });
 }
 

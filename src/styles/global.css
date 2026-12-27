@@ -6,6 +6,17 @@
   font-display: swap;
 }
 
+/* Its zero has a slash, and in a prize that reads as a figure crossed out. This one, drawn from the letter O of the
+   same family, comes from the games. Its licence asks for another name when the font is changed. */
+@font-face {
+  font-family: 'Pompa Sans';
+  src: url('../assets/clean-zero.woff2') format('woff2');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+30;
+}
+
 /* Arial stretched to the width of Hubot Sans, so nothing jumps when the font arrives. */
 @font-face {
   font-family: 'Hubot Fallback';
@@ -40,8 +51,8 @@
   /* Only ever used to fill a triangle. */
   --triangle: #00c8f0;
 
-  --font: 'Hubot Sans', 'Hubot Fallback', system-ui, sans-serif;
-  --font-title: 'Hubot Sans', 'Title Fallback', 'Title Fallback Small', sans-serif;
+  --font: 'Pompa Sans', 'Hubot Sans', 'Hubot Fallback', system-ui, sans-serif;
+  --font-title: 'Pompa Sans', 'Hubot Sans', 'Title Fallback', 'Title Fallback Small', sans-serif;
   /* The two voices of the family: narrow and black for titles, wide for names. */
   --narrow: 75%;
   --wide: 118%;

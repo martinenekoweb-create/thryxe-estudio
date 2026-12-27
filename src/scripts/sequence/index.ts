@@ -1,19 +1,9 @@
+import { affordable } from '../../lib/connection.ts';
 import { watchVisibility } from '../../lib/visibility.ts';
 import { createPlayer, type Player } from './player.ts';
 
 /** Same width as the layouts: phones have their own films. */
 const narrow = matchMedia('(max-width: 56rem)');
-
-interface Connection extends EventTarget {
-  saveData?: boolean;
-  effectiveType?: string;
-}
-
-/** The films are an extra. Whoever saves data or has a slow connection keeps the still pictures. */
-function affordable(): boolean {
-  const connection = (navigator as Navigator & { connection?: Connection }).connection;
-  return !connection?.saveData && !/2g|3g/.test(connection?.effectiveType ?? '');
-}
 
 /**
  * Prepares the film of an element with `data-film`, downloads it when the reader comes close and

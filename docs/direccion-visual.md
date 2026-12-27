@@ -11,8 +11,8 @@ La pieza que une todo es el triángulo azul del logotipo. Es la que completa la 
 1. **El azul solo existe como triángulo.** Ni textos, ni fondos, ni bordes, ni degradados azules. Es la pieza que pone el juego en marcha: gira de ▲ a ▶ cuando algo se puede activar.
 2. **Un solo fondo para toda la web: la trama de puntos**, tal como la dibujó el estudio. La única excepción es la portada, que tiene su propia imagen.
 3. **Donde hay algo que leer no hay puntos.** Se hacen pequeños hasta desaparecer alrededor de cada texto, de cada campo y de cada botón. Hay una prueba automática que lo vigila.
-4. **Nada termina en un borde recto sobre la trama.** Las figuras van recortadas, las que se cortan se deshacen en puntos y la pantalla negra de los juegos son esos mismos puntos, que crecen hasta cerrarse.
-5. **El movimiento es del lector.** La página al bajar mueve los pliegues de la trama, los vídeos y el enfoque del lema. Cuando se para, todo se queda quieto. Solo la tela de la portada y los juegos se mueven por su cuenta, y los juegos se pueden pausar.
+4. **Nada termina en un borde recto sobre la trama.** Las figuras van recortadas, las que se cortan se deshacen en puntos y la sala oscura del stand son esos mismos puntos, que crecen hasta cerrarse.
+5. **El movimiento es del lector.** La página al bajar mueve los pliegues de la trama, las escenas y el enfoque del lema. Cuando se para, todo se queda quieto. Solo la tela de la portada y los vídeos de los juegos se mueven por su cuenta, y los vídeos se pueden parar.
 6. **Una pieza memorable por sección como mucho**, y siempre para explicar algo. El resto es tipografía y aire.
 7. **Los titulares aparecen con el corte de las palas del emblema (46°)**, no con el típico fundido hacia arriba.
 
@@ -20,7 +20,7 @@ La pieza que une todo es el triángulo azul del logotipo. Es la que completa la 
 
 | Nombre    | Valor     | Uso                                              |
 | --------- | --------- | ------------------------------------------------ |
-| Negro     | `#000000` | Portada, pantalla de los juegos, puntos y textos |
+| Negro     | `#000000` | Portada, sala del stand, puntos y textos         |
 | Papel     | `#EFEFEF` | El fondo de toda la web, debajo de los puntos    |
 | Grafito   | `#505357` | Texto secundario sobre papel                     |
 | Acero     | `#A9ADB2` | Texto secundario sobre negro                     |
@@ -57,7 +57,7 @@ La web habla al cliente: casinos, plataformas y agregadores.
 1. **En presente.** Nada de «queremos», «nuestro objetivo» o «en el futuro». Hay una prueba automática que lo vigila.
 2. **El cliente es el protagonista.** Cada sección responde a una pregunta suya.
 3. **Primero lo que gana; después, cómo se hace.**
-4. **Solo lo que se puede demostrar.** Ni clientes, ni cifras, ni resultados, ni certificados que no existan. Tampoco se dice que haya juegos terminados o en desarrollo mientras no los haya.
+4. **Solo lo que se puede demostrar.** Ni clientes, ni cifras, ni resultados, ni certificados que no existan. El stand enseña solo juegos con demo, con las cifras que salen de su matemática, y dice que no están certificados.
 5. **Frases cortas.** Si una no aporta nada nuevo, sobra.
 
 ## Recorrido
@@ -67,7 +67,7 @@ La web habla al cliente: casinos, plataformas y agregadores.
 | Inicio          | El cartel de la marca, con la tela en movimiento                      | ¿Pueden ayudarme a mejorar mi negocio?     |
 | Qué recibes     | Un juego que se abre en cinco capas al bajar                          | ¿Qué pueden aportar a mi empresa?          |
 | Método          | La cabeza de cromo, que gira, y la línea de pasos                     | ¿Entienden mis problemas?                  |
-| Formas de jugar | Una pantalla negra y un campo de triángulos con siete comportamientos | ¿Ven oportunidades que yo no estoy viendo? |
+| Juegos          | El stand del estudio: eliges un juego en la pared y su vídeo sale en la pantalla | ¿Qué juegos tienen y cómo se juegan? |
 | Por qué THRYXE  | El globo de mármol, que gira                                          | ¿Por qué debería trabajar con ellos?       |
 | Contacto        | Dos manos que se acercan al triángulo                                 | ¿Cómo empiezo?                             |
 | Pie             | El lema, impreso en puntos                                            |                                            |

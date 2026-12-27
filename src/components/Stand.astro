@@ -1,0 +1,497 @@
+---
+/**
+ * The stand of the studio. The logos on the wall choose the game, and its short plays on the screen.
+ * The two pictures and where each thing goes on them come from tools/brand/stand.py.
+ */
+import { getImage } from 'astro:assets';
+import jumpShip from '../assets/stand/jump-ship.webp';
+import pickOrPerish from '../assets/stand/pick-or-perish.webp';
+import places from '../assets/stand/places.json';
+import popOrDrop from '../assets/stand/pop-or-drop.webp';
+import tall from '../assets/stand/tall.webp';
+import wide from '../assets/stand/wide.webp';
+import { useCopy, type Locale } from '../i18n/index.ts';
+import { factsOf, shortOf } from '../lib/games.ts';
+import Button from './Button.astro';
+import Triangle from './Triangle.astro';
+
+const locale: Locale = Astro.currentLocale === 'en' ? 'en' : 'es';
+const { projects, contact } = useCopy(locale);
+const { stand } = projects;
+const logos = { 'pick-or-perish': pickOrPerish, 'pop-or-drop': popOrDrop, 'jump-ship': jumpShip };
+
+const large = await getImage({ src: wide, widths: [960, 1440, 2000, 2800], format: 'webp', quality: 80 });
+const small = await getImage({ src: tall, widths: [780, 1170], format: 'webp', quality: 80 });
+const games = await Promise.all(
+  stand.games.map(async ({ id: which, name, text }) => {
+    const id = which as keyof typeof logos;
+    const { back, top } = factsOf(id, locale);
+    return {
+      id,
+      name,
+      text,
+      logo: await getImage({ src: logos[id], widths: [280, 560], format: 'webp', quality: 86 }),
+      short: shortOf(id, locale),
+      facts: stand.facts.replace('{back}', back).replace('{top}', top),
+    };
+  }),
+);
+
+/** Where something goes: left, top, width and height, on the wide picture and on the one for phones. */
+const at = (onWide: number[], onTall: number[]): string =>
+  [onWide, onTall]
+    .flatMap((box, tallOne) => box.map((part, i) => `--${tallOne ? 't' : 'w'}${'xywh'[i]}:${(part * 100).toFixed(3)}%`))
+    .join(';');
+const ratio = ([width, height]: number[]): string => `${width} / ${height}`;
+---
+
+<div class="showcase" data-shorts>
+  <div class="stand" data-dark>
+    <div class="ink" aria-hidden="true" data-ink></div>
+    <div class="hall" style={`--wide:${ratio(places.wide.size)};--tall:${ratio(places.tall.size)}`}>
+      <picture>
+        <source
+          media="(max-width: 40rem)"
+          srcset={small.srcSet.attribute}
+          sizes="100vw"
+          width={tall.width}
+          height={tall.height}
+        />
+        <img
+          class="plate"
+          src={large.src}
+          srcset={large.srcSet.attribute}
+          sizes="100vw"
+          width={wide.width}
+          height={wide.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+
+      <ul aria-label={stand.listLabel}>
+        {
+          games.map(({ id, name, logo, short }, i) => (
+            <li class="place" style={at(places.wide.logos[i]!, places.tall.logos[i]!)}>
+              <button
+                type="button"
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                data-game={id}
+                data-film={short.film}
+                data-poster={short.poster}
+                data-words={short.words}
+              >
+                <Triangle />
+                <img
+                  src={logo.src}
+                  srcset={logo.srcSet.attribute}
+                  sizes="(max-width: 40rem) 30vw, 20vw"
+                  width={logos[id].width}
+                  height={logos[id].height}
+                  alt={name}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+
+      <canvas class="glow place" style={at(places.wide.glow, places.tall.glow)} width="32" height="18" aria-hidden="true"></canvas>
+
+      <div class="screen place" style={at(places.wide.screen, places.tall.screen)} data-stage>
+        <video width="1280" height="720" muted playsinline preload="none"></video>
+        <noscript>
+          <video
+            width="1280"
+            height="720"
+            controls
+            playsinline
+            preload="none"
+            src={games[0]!.short.film}
+            poster={games[0]!.short.poster}></video>
+        </noscript>
+        <span class="start" aria-hidden="true"><Triangle /></span>
+      </div>
+
+      {/* What the film says is also in the text below, for whoever cannot see it. */}
+      <p class="place words" style={at(places.wide.words, places.tall.words)} data-caption data-failed={stand.failed}></p>
+    </div>
+
+    <div class="controls" style={at(places.wide.controls, places.tall.words)}>
+      <button type="button" data-run data-again={stand.again} data-pause={stand.pause} data-resume={stand.resume}>
+        {stand.play}
+      </button>
+      <button type="button" data-sound data-mute={stand.mute}>{stand.sound}</button>
+      <button type="button" data-large>{stand.large}</button>
+    </div>
+  </div>
+
+  <div class="wrap below">
+    <div class="about">
+      {
+        games.map(({ id, name, text, facts }, i) => (
+          <div class:list={['one', { 'is-on': i === 0 }]} data-about={id}>
+            <h3>{name}</h3>
+            <p>{text}</p>
+            <p class="soft">{facts}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="ask">
+      <Button href={`#${contact.id}`} data-demo>{stand.cta}</Button>
+      <a href={`#${contact.id}`} data-tell>{stand.missing}</a>
+    </div>
+    <p class="note">{stand.note}</p>
+  </div>
+</div>
+
+<style>
+  .showcase {
+    margin-top: clamp(5rem, 9vw, 9rem);
+  }
+
+  .stand {
+    position: relative;
+    container-type: inline-size;
+    background: #000;
+    color: #fff;
+  }
+
+  /* With the pattern drawn, its dots grow into the black of the hall: there is no edge. */
+  .ink {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hall {
+    position: relative;
+    aspect-ratio: var(--wide);
+    overflow: clip;
+  }
+
+  .plate {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The hall comes out of the dark, above and below. */
+  .hall::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#000 0.5%, transparent 13%, transparent 80%, #000 98%);
+  }
+
+  .place,
+  .controls {
+    position: absolute;
+    left: var(--wx);
+    top: var(--wy);
+    width: var(--ww);
+    height: var(--wh);
+  }
+
+  /* The logos */
+  li button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  li img {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    object-fit: contain;
+    scale: 0.82;
+    transition: scale 420ms var(--ease);
+  }
+
+  li button::before {
+    content: '';
+    position: absolute;
+    inset: -14% -13%;
+    background: radial-gradient(closest-side, #e9e8eb 52%, rgb(233 232 235 / 0));
+    opacity: 0;
+    transition: opacity 420ms ease-out;
+  }
+
+  li button[aria-pressed='true'] img {
+    scale: 1;
+  }
+
+  li button[aria-pressed='true']::before {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    li button:hover:not([aria-pressed='true']) img {
+      scale: 0.9;
+    }
+
+    li button:hover:not([aria-pressed='true'])::before {
+      opacity: 0.7;
+    }
+  }
+
+  li button:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 8px #efefef;
+  }
+
+  /* The piece that sets a game in motion points at the screen. */
+  li :global(.triangle) {
+    position: absolute;
+    z-index: 1;
+    top: calc(50% - 0.75cqw);
+    left: -2.1cqw;
+    width: 1.4cqw;
+    height: 1.4cqw;
+    scale: 0;
+    transition:
+      scale 320ms var(--ease),
+      rotate 420ms var(--ease);
+  }
+
+  li [aria-pressed='true'] :global(.triangle) {
+    scale: 1;
+    rotate: 90deg;
+  }
+
+  /* The screen */
+  .screen {
+    scroll-margin-block: calc(var(--header) + 1rem) 1rem;
+    background: #000;
+    cursor: pointer;
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .start {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    background: rgb(0 0 0 / 0.38);
+    pointer-events: none;
+    transition: opacity 240ms ease-out;
+  }
+
+  .start :global(.triangle) {
+    width: 14%;
+    height: auto;
+    rotate: 90deg;
+  }
+
+  [data-state='still'] .start {
+    opacity: 1;
+  }
+
+  /* What is on the screen can be seen on the floor. */
+  .glow {
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.5;
+    filter: blur(1.5cqw) saturate(1.25);
+    transform: scaleY(-1);
+    mask:
+      linear-gradient(transparent, #000 85%),
+      linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+    mask-composite: intersect;
+  }
+
+  .words {
+    display: grid;
+    place-items: center;
+    font-size: clamp(1rem, 0.4rem + 1.15cqw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.32;
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 0 0.7em #000;
+  }
+
+  .words::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -30% 0;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0 clamp(1.25rem, 2.4cqw, 2.5rem);
+  }
+
+  .controls button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: underline rgb(255 255 255 / 0.4) 1px;
+    text-underline-offset: 0.4em;
+    transition: text-decoration-color var(--fast);
+  }
+
+  .controls button:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .stand :focus-visible {
+    outline-color: #fff;
+  }
+
+  .stand li button:focus-visible {
+    outline-color: #000;
+  }
+
+  /* What can be said of the one that is chosen */
+  .below {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 1.75rem clamp(2rem, 6vw, 7rem);
+    align-items: start;
+    margin-top: clamp(7rem, 11vw, 11rem);
+  }
+
+  .about {
+    display: grid;
+    max-width: 38em;
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+
+  .about h3 {
+    margin-bottom: 0.4rem;
+  }
+
+  .about .soft {
+    margin-top: 0.4rem;
+    font-size: var(--text-md);
+  }
+
+  /* All of them in the same place, so nothing moves when another one is chosen. */
+  :global(.js) .one {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  :global(.js) .one.is-on {
+    visibility: visible;
+  }
+
+  :global(html:not(.js)) .one + .one {
+    margin-top: 1.75rem;
+  }
+
+  .ask {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2rem;
+  }
+
+  .ask a:last-child {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-underline-offset: 0.35em;
+  }
+
+  .note {
+    grid-column: 1 / -1;
+    max-width: 52em;
+    font-size: var(--text-sm);
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 56rem) {
+    .below {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .hall {
+      aspect-ratio: var(--tall);
+    }
+
+    .hall::before {
+      background: linear-gradient(#000 0.5%, transparent 9%, transparent 84%, #000);
+    }
+
+    .place {
+      left: var(--tx);
+      top: var(--ty);
+      width: var(--tw);
+      height: var(--th);
+    }
+
+    li :global(.triangle) {
+      top: -4.4cqw;
+      left: calc(50% - 1.8cqw);
+      width: 3.6cqw;
+      height: 3.6cqw;
+    }
+
+    /* From here the screen is above. */
+    li [aria-pressed='true'] :global(.triangle) {
+      rotate: 0deg;
+    }
+
+    .words {
+      font-size: 1.0625rem;
+    }
+
+    /* Above the picture, or it would take the fingers. */
+    .controls {
+      position: relative;
+      z-index: 1;
+      inset: auto;
+      width: auto;
+      height: auto;
+      margin-top: -2.5rem;
+      padding: 0 var(--edge) 0.5rem;
+    }
+  }
+
+  :global(html:not(.js)) :is(.controls, .start, .screen > video) {
+    display: none;
+  }
+
+  /* Where the dots cannot be drawn, the hall is cut out in dots. */
+  :global(html:not([data-dots='live'])) .stand {
+    --dot: clamp(6px, 0.35vw + 4px, 11px);
+    --cut: calc(var(--dot) * var(--dots-rows));
+    mask:
+      var(--dots-up) 0 0 / var(--dot) var(--cut) repeat-x,
+      linear-gradient(#000 0 0) 0 calc(var(--cut) - 0.5px) / 100% calc(100% - var(--cut) * 2 + 1px) no-repeat,
+      var(--dots-down) 0 100% / var(--dot) var(--cut) repeat-x;
+  }
+</style>
