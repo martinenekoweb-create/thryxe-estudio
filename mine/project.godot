@@ -1,0 +1,32 @@
+config_version=5
+
+[application]
+config/name="The Deep Mine — THRYXE STUDIO"
+config/icon="res://art/studio.png"
+run/main_scene="res://mine.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/bg_color=Color(0.018, 0.024, 0.035, 1)
+boot_splash/show_image=false
+run/max_fps=60
+
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/size/resizable=true
+window/handheld/orientation=6
+window/dpi/allow_hidpi=true
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.web="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.018, 0.024, 0.035, 1)
+lights_and_shadows/directional_shadow/size=1024
+anti_aliasing/quality/msaa_3d=1
+textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d.web=0
+anti_aliasing/quality/msaa_3d.mobile=0
